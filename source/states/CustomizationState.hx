@@ -1,5 +1,7 @@
 package states;
 
+import flixel.addons.display.FlxBackdrop;
+import objects.menu.PerspectiveGrid;
 import openfl.Assets;
 import flixel.math.FlxMath;
 import flixel.group.FlxGroup.FlxTypedGroup;
@@ -15,7 +17,6 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 
 using StringTools;
-using flixel.util.FlxSpriteUtil;
 
 class CustomizationState extends FlxState
 {
@@ -24,7 +25,7 @@ class CustomizationState extends FlxState
     static inline final SPRITE_PREVIEW_SIZE:Int = 96;
     static inline final SPRITE_BASE_PATH:String = "assets/images/skins";
     static var SKIN_COUNT:Int = 28;
-    static inline final GRID_COLUMNS:Int = 7;
+    static inline final GRID_COLUMNS:Int = 10;
     static inline final GRID_ITEM_SIZE:Int = 64;
     static inline final GRID_SPACING:Int = 12;
     
@@ -34,6 +35,9 @@ class CustomizationState extends FlxState
     var gradientDeco:FlxSprite;
     var titleText:FlxText;
     var selectionBorder:FlxSprite;
+    var botGrid:PerspectiveGrid;
+    var mountains:FlxBackdrop;
+    var sun:FlxSprite;
     
     var previews:FlxTypedGroup<FlxSprite>;
     var selectedIndex:Int = 0;
@@ -41,10 +45,29 @@ class CustomizationState extends FlxState
     
     override function create()
     {
+        bgColor = 0xFF1B0A1F;
+        
+        persistentUpdate = true;
+        
         FlxG.camera.fade(FlxColor.BLACK, 1, true, () -> canSelect = true);
         Global.playDefaultMenuSong();
         
         selectedIndex = Std.int(Math.max(0, Math.min(SKIN_COUNT - 1, UserPreferences.icon - 1)));
+        
+        PerspectiveGrid.spacingX = 170;
+        PerspectiveGrid.spacingY = 110;
+        
+        botGrid = new PerspectiveGrid(0, 0, FlxG.width, 250);
+        botGrid.fadeHeight = 0.3;
+        botGrid.horizonFade = 0.5;
+        botGrid.vanishY = 0;
+        botGrid.thickness = 6;
+        botGrid.lineColor = 0xFFD821E5;
+        botGrid.updateHitbox();
+        botGrid.screenCenter();
+        botGrid.y = FlxG.height - botGrid.height;
+        botGrid.flipY = true;
+        add(botGrid);
         
         titleText = new FlxText(0, 32, FlxG.width, "Player Customization");
         titleText.font = "assets/embed/fonts/nexa_bold.otf";
@@ -52,6 +75,23 @@ class CustomizationState extends FlxState
         titleText.alignment = CENTER;
         titleText.antialiasing = true;
         add(titleText);
+        
+        sun = new FlxSprite();
+        sun.loadGraphic("assets/images/menu/sun_colored.png");
+        sun.scale.set(0.75, 0.75);
+        sun.updateHitbox();
+        sun.screenCenter(X);
+        sun.y = 96;
+        sun.scrollFactor.set(0.5, 0.5);
+        add(sun);
+        
+        mountains = new FlxBackdrop("assets/images/menu/mountains.png", X);
+        mountains.scale.set(0.5, 0.5);
+        mountains.updateHitbox();
+        mountains.screenCenter(X);
+        mountains.y = botGrid.y - mountains.height;
+        mountains.color = 0xFF7A288D;
+        add(mountains);
         
         playerPreview = new FlxSprite();
         playerPreview.loadGraphic(getSkinPath(selectedIndex + 1));
@@ -84,12 +124,20 @@ class CustomizationState extends FlxState
         createSkinGrid();
         updateSelection(true);
         
+        moveSelection(0, 0);
+        
         super.create();
     }
     
     override function update(elapsed:Float)
     {
         super.update(elapsed);
+        
+        botGrid.scrollY -= 200 * elapsed;
+        botGrid.scrollX -= 160 * elapsed;
+        mountains.x -= 50 * elapsed;
+        
+        botGrid.vanishY += FlxG.mouse.wheel * 5;
         
         if (!canSelect || returning)
             return;
@@ -111,7 +159,6 @@ class CustomizationState extends FlxState
         {
             selectionBorder.x = FlxMath.lerp(selectionBorder.x, preview.x - (GRID_ITEM_SIZE - preview.width) * 0.5, 0.076);
             selectionBorder.y = FlxMath.lerp(selectionBorder.y, preview.y - (GRID_ITEM_SIZE - preview.width) * 0.5, 0.076);
-            // selectionBorder.y = preview.y - (GRID_ITEM_SIZE - preview.height) * 0.5;
         }
     }
     

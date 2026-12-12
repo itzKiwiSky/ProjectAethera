@@ -105,7 +105,6 @@ class MainMenuState extends FlxState
                 onClick: () ->
                 {
                     FlxG.camera.fade(FlxColor.BLACK, 1, false, () -> FlxG.switchState(() -> new CustomizationState()));
-                    
                 },
                 isLocked: false
             },
@@ -145,10 +144,10 @@ class MainMenuState extends FlxState
         
         PerspectiveGrid.spacingX = 100;
         PerspectiveGrid.spacingY = 60;
-        PerspectiveGrid.fadeHeight = 0.64;
         
         botGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
         botGrid.lineColor = 0xFFD821E5;
+        botGrid.fadeHeight = 0.64;
         botGrid.updateHitbox();
         botGrid.screenCenter();
         botGrid.y = FlxG.height - botGrid.height;
@@ -157,6 +156,7 @@ class MainMenuState extends FlxState
         
         topGrid = new PerspectiveGrid(0, 0, FlxG.width, 200);
         topGrid.lineColor = 0xFFD821E5;
+        topGrid.fadeHeight = 0.64;
         topGrid.updateHitbox();
         topGrid.screenCenter(X);
         add(topGrid);

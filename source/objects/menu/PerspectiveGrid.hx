@@ -12,9 +12,10 @@ class PerspectiveGrid extends FlxSprite
     public static var spacingX:Float = 160; // espaço entre verticais (na base)
     public static var spacingY:Float = 48; // espaço entre horizontais
     
-    public static var vanishY:Float = -400; // altura do ponto de fuga (negativo = acima do sprite)
-    public static var fadeHeight:Float = 0.3; // fade na borda de cima (fração da altura)
-    public static var horizonFade:Float = 0.3; // fade perto do horizonte (fração da altura)
+    public var fadeHeight:Float = 0.3; // fade na borda de cima (fração da altura)
+    public var horizonFade:Float = 0.3; // fade perto do horizonte (fração da altura)
+    
+    public var vanishY:Float = -400; // altura do ponto de fuga (negativo = acima do sprite)
     
     public var lineColor:FlxColor = 0xFFDDDDDD;
     public var thickness:Float = 2;
