@@ -1,5 +1,6 @@
 package states;
 
+import objects.menu.PerspectiveBackground;
 import flixel.FlxObject;
 import flixel.addons.display.FlxBackdrop;
 import objects.menu.PerspectiveGrid;
@@ -38,9 +39,8 @@ class CustomizationState extends FlxState
     var gradientDeco:FlxSprite;
     var titleText:FlxText;
     var selectionBorder:FlxSprite;
-    var botGrid:PerspectiveGrid;
-    var mountains:FlxBackdrop;
-    var sun:FlxSprite;
+    
+    var bgGroupSprite:PerspectiveBackground;
     
     var previews:FlxTypedGroup<FlxSprite>;
     var selectedIndex:Int = 0;
@@ -50,7 +50,6 @@ class CustomizationState extends FlxState
     {
         persistentUpdate = true;
         
-        FlxG.camera.fade(FlxColor.BLACK, 1, true, () -> canSelect = true);
         Global.playDefaultMenuSong();
         
         camObj = new FlxObject();
@@ -60,28 +59,18 @@ class CustomizationState extends FlxState
         
         FlxG.camera.follow(camObj, null, 0.4);
         
-        PerspectiveGrid.spacingX = 250;
-        PerspectiveGrid.spacingY = 80;
+        bgGroupSprite = new PerspectiveBackground();
+        add(bgGroupSprite);
         
-        var bgS:FlxSprite = new FlxSprite();
-        bgS.makeGraphic(1, 1, 0xFF1B0A1F);
-        bgS.setGraphicSize(FlxG.width, FlxG.height);
-        bgS.updateHitbox();
-        bgS.screenCenter();
-        add(bgS);
+        final wid:Int = 256;
+        var gradTop:FlxSprite = FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]);
+        var gradBot:FlxSprite = FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]);
+        gradTop.updateHitbox();
+        gradBot.updateHitbox();
+        gradBot.y = FlxG.height - wid;
         
-        botGrid = new PerspectiveGrid(0, 0, FlxG.width, 250);
-        botGrid.fadeHeight = 0.3;
-        botGrid.horizonFade = 0.5;
-        botGrid.vanishY = 0;
-        botGrid.thickness = 6;
-        botGrid.lineColor = 0xFFD821E5;
-        botGrid.updateHitbox();
-        botGrid.screenCenter();
-        botGrid.scrollFactor.set(0.8, 0.8);
-        botGrid.y = FlxG.height - botGrid.height;
-        botGrid.flipY = true;
-        add(botGrid);
+        add(gradTop);
+        add(gradBot);
         
         titleText = new FlxText(0, 32, FlxG.width, "Player Customization");
         titleText.font = "assets/embed/fonts/nexa_bold.otf";
@@ -89,24 +78,6 @@ class CustomizationState extends FlxState
         titleText.alignment = CENTER;
         titleText.antialiasing = true;
         add(titleText);
-        
-        sun = new FlxSprite();
-        sun.loadGraphic("assets/images/menu/sun_colored.png");
-        sun.scale.set(0.72, 0.72);
-        sun.updateHitbox();
-        sun.screenCenter(X);
-        sun.y = 96;
-        sun.scrollFactor.set(0.35, 0.35);
-        add(sun);
-        
-        mountains = new FlxBackdrop("assets/images/menu/mountains.png", X);
-        mountains.scale.set(0.5, 0.5);
-        mountains.updateHitbox();
-        mountains.screenCenter(X);
-        mountains.scrollFactor.set(0.4, 0.4);
-        mountains.y = botGrid.y - mountains.height;
-        mountains.color = 0xFF7A288D;
-        add(mountains);
         
         playerPreview = new FlxSprite();
         playerPreview.loadGraphic(getSkinPath(selectedIndex + 1));
@@ -116,13 +87,11 @@ class CustomizationState extends FlxState
         playerPreview.y = 96;
         add(playerPreview);
         
-        gradientDeco = FlxGradient.createGradientFlxSprite(512, 2, [
-            FlxColor.TRANSPARENT,
-            FlxColor.WHITE,
-            FlxColor.WHITE,
-            FlxColor.WHITE,
-            FlxColor.TRANSPARENT
-        ], 1, 0);
+        gradientDeco = new FlxSprite();
+        gradientDeco.loadGraphic("assets/images/effects/fx_rad_grad.png");
+        gradientDeco.setGraphicSize(512, 48);
+        gradientDeco.blend = ADD;
+        gradientDeco.updateHitbox();
         gradientDeco.updateHitbox();
         gradientDeco.screenCenter(X);
         gradientDeco.y = playerPreview.y + playerPreview.height + 16;
@@ -146,17 +115,6 @@ class CustomizationState extends FlxState
             selectionBorder.y = preview.y - (GRID_ITEM_SIZE - preview.width) * 0.5;
         }
         
-        final wid:Int = 256;
-        var gradTop:FlxSprite = FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.BLACK, FlxColor.TRANSPARENT]);
-        var gradBot:FlxSprite = FlxGradient.createGradientFlxSprite(FlxG.width, wid, [FlxColor.TRANSPARENT, FlxColor.BLACK]);
-        gradTop.updateHitbox();
-        gradTop.alpha = 0.5;
-        gradBot.updateHitbox();
-        gradBot.y = FlxG.height - wid;
-        
-        add(gradTop);
-        add(gradBot);
-        
         FlxTween.tween(camObj, {y: FlxG.height * 0.5}, 1.5, {
             ease: FlxEase.backOut,
             onComplete: (_) -> canSelect = true,
@@ -168,10 +126,6 @@ class CustomizationState extends FlxState
     override function update(elapsed:Float)
     {
         super.update(elapsed);
-        
-        botGrid.scrollY -= 200 * elapsed;
-        botGrid.scrollX -= 160 * elapsed;
-        mountains.x -= 50 * elapsed;
         
         if (!canSelect || returning)
             return;

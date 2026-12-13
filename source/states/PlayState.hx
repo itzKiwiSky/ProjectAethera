@@ -1,5 +1,7 @@
 package states;
 
+import flixel.math.FlxPoint;
+import flixel.addons.display.shapes.FlxShapeLightning;
 import core.save.UserPreferences;
 import flixel.util.FlxTimer;
 import states.substates.PausedSubstate;
@@ -33,6 +35,10 @@ class PlayState extends MusicSyncedState
     public static var levelName:String = "turn_around";
     public static var needRestart:Bool = false;
     
+    public var onBeforeSongStart:Null<Void->Void> = null;
+    public var onSongStart:Null<Void->Void> = null;
+    public var onSongEnd:Null<Void->Void> = null;
+    
     var levelPath:String = "";
     var playtestData:Null<LevelData>;
     var playtestMode:Bool = false;
@@ -42,6 +48,8 @@ class PlayState extends MusicSyncedState
     var playtestMusicAsset:Null<Sound>;
     var songStartTime:Float = 0;
     var songEndTime:Float = 0;
+    var songStartPending:Bool = false;
+    var songEndTransitionStarted:Bool = false;
     var player:Player;
     var platformSprite:FlxSprite;
     var background:FlxSprite;
@@ -55,6 +63,7 @@ class PlayState extends MusicSyncedState
     
     static inline var CAMERA_SWAY_X:Float = 8;
     static inline var CAMERA_SWAY_Y:Float = 4;
+    static inline var SONG_START_DELAY:Float = 4;
     
     var cameraObject:FlxObject;
     
@@ -146,6 +155,7 @@ class PlayState extends MusicSyncedState
             if (playtestMode)
             {
                 gameplayStopped = true;
+                songStartPending = false;
                 player.active = false;
                 runtime.active.active = false;
                 if (music != null)
@@ -158,6 +168,8 @@ class PlayState extends MusicSyncedState
                 openSubState(new GameOverSubstate());
                 return;
             }
+            
+            songStartPending = false;
             
             FlxTween.tween(grayscale, {strength: 1}, 0.75, {
                 ease: FlxEase.sineOut,
@@ -198,6 +210,10 @@ class PlayState extends MusicSyncedState
         }
         
         reloadLevelData();
+        
+        onBeforeSongStart = () -> {};
+        
+        FlxG.camera.fade(FlxColor.BLACK, 1, true);
         
         super.create();
     }
@@ -248,11 +264,10 @@ class PlayState extends MusicSyncedState
             if (playtestMusicAsset != null)
             {
                 music = FlxG.sound.load(playtestMusicAsset);
-                music.volume = 0.2;
+                music.volume = UserPreferences.musicVolume;
                 configureSongRange(level.meta.songStarting ?? 0, level.meta.songEnding ?? -1);
                 var startAt:Float = FlxMath.bound(playtestStartTime, songStartTime, songEndTime);
-                Conductor.songPosition = startAt;
-                music.play(true, startAt);
+                startSong(startAt);
             }
             else
                 Conductor.songPosition = playtestStartTime;
@@ -266,8 +281,7 @@ class PlayState extends MusicSyncedState
             music = FlxG.sound.load(sound);
             music.volume = UserPreferences.musicVolume;
             configureSongRange(level.meta.songStarting ?? 0, level.meta.songEnding ?? -1);
-            Conductor.songPosition = songStartTime;
-            music.play(true, songStartTime);
+            startSong(songStartTime);
         }
         else if (level.meta.songFilename != null && level.meta.songFilename != "")
             trace('Level audio not found: ref="$ref", searched "${Paths.resolve(ref, levelDir)}".');
@@ -277,6 +291,28 @@ class PlayState extends MusicSyncedState
     {
         songStartTime = FlxMath.bound(configuredStart, 0, music.length);
         songEndTime = configuredEnd < 0 ? music.length : FlxMath.bound(configuredEnd, songStartTime, music.length);
+    }
+    
+    function startSong(startAt:Float)
+    {
+        songStartPending = true;
+        songEndTransitionStarted = false;
+        Conductor.songPosition = startAt;
+        runtime.update(startAt);
+        gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
+        if (onBeforeSongStart != null)
+            onBeforeSongStart();
+        FlxTimer.wait(SONG_START_DELAY, () ->
+        {
+            if (!songStartPending || music == null)
+                return;
+                
+            songStartPending = false;
+            Conductor.songPosition = startAt;
+            music.play(true, startAt);
+            if (onSongStart != null)
+                onSongStart();
+        });
     }
     
     override public function update(elapsed:Float)
@@ -297,25 +333,33 @@ class PlayState extends MusicSyncedState
         {
             if (music != null)
             {
-                if (music.time >= songEndTime)
+                if (!songStartPending && music.time >= songEndTime && !songEndTransitionStarted)
                 {
+                    songEndTransitionStarted = true;
                     music.fadeOut(1, 0, (t:FlxTween) ->
                     {
+                        if (music == null)
+                            return;
                         music.pause();
                         music.time = songEndTime;
+                        if (onSongEnd != null)
+                            onSongEnd();
                     });
                 }
-                Conductor.songPosition = music.time;
-                
+                if (!songStartPending)
+                    Conductor.songPosition = music.time;
+                    
                 FlxG.watch.add(music, "time", "music time");
                 FlxG.watch.add(player.hitbox, "y", "player y");
             }
             else if (!playtestMode)
                 Conductor.songPosition = music.time;
                 
-            runtime.update(Conductor.songPosition);
-            
-            gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
+            if (!songStartPending)
+            {
+                runtime.update(Conductor.songPosition);
+                gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
+            }
         }
         
         super.update(elapsed);
@@ -378,7 +422,7 @@ class PlayState extends MusicSyncedState
     
     function updatePlaytestTimeControls(elapsed:Float)
     {
-        if (FlxG.keys.justPressed.P && music != null)
+        if (FlxG.keys.justPressed.P && music != null && !songStartPending)
         {
             if (music.playing)
                 music.pause();
@@ -409,8 +453,7 @@ class PlayState extends MusicSyncedState
             {
                 music.time = songStartTime;
                 music.pitch = 1;
-                Conductor.songPosition = songStartTime;
-                music.play(true, songStartTime);
+                startSong(songStartTime);
             }
             Conductor.recalculateTimings();
             player.reboot();
@@ -436,6 +479,7 @@ class PlayState extends MusicSyncedState
     
     function destroyMusic()
     {
+        songStartPending = false;
         if (music != null)
         {
             music.stop();

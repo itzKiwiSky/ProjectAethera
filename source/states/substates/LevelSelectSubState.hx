@@ -4,6 +4,7 @@ import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.text.FlxText;
 import flixel.math.FlxMath;
 import flixel.graphics.frames.FlxAtlasFrames;
+import states.PlayState;
 import core.Conductor;
 import core.save.UserPreferences;
 import flixel.sound.FlxSound;
@@ -326,6 +327,16 @@ class LevelSelectSubstate extends MusicSyncedSubstate
             FlxG.sound.play("assets/sounds/sfx_back.ogg", UserPreferences.sfxVolume);
             
             closeTransition();
+        }
+        
+        if (FlxG.keys.justPressed.ENTER && !isLeaving)
+        {
+            isLeaving = true;
+            canSelect = false;
+            cleanupPreview();
+            PlayState.levelName = songList[currentlySelectedSong];
+            FlxG.camera.fade(FlxColor.BLACK, 1, false, () -> FlxG.switchState(() -> new PlayState()));
+            return;
         }
         
         musInfo.currentlySelectedSong = currentlySelectedSong;
