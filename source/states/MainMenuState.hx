@@ -7,7 +7,6 @@ import states.substates.LevelSelectSubState;
 import flixel.util.FlxGradient;
 import objects.menu.PerspectiveGrid;
 import objects.menu.SelectionItem;
-import flixel.util.FlxSpriteUtil;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.graphics.frames.FlxAtlasFrames;
