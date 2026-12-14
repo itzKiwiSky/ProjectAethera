@@ -144,9 +144,11 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
     
     function spawnTree():Void
     {
-        var side:Int = FlxG.random.bool() ? 1 : -1;
-        var palm = createPalm(side * FlxG.random.float(350, 800));
-        insert(treeLayerIndex, palm);
-        trees.push(palm);
+        var palmRight:PerspectiveGridSprite = createPalm(-FlxG.random.float(350, 800));
+        insert(treeLayerIndex, palmRight);
+        var palmLeft:PerspectiveGridSprite = createPalm(FlxG.random.float(350, 800));
+        insert(treeLayerIndex + 1, palmLeft);
+        trees.push(palmRight);
+        trees.push(palmLeft);
     }
 }
