@@ -43,7 +43,7 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
         PerspectiveGrid.spacingX = 250;
         PerspectiveGrid.spacingY = 80;
         
-        var gridBG:FlxSprite = FlxGradient.createGradientFlxSprite(1, gridH, [0xFF8700D1, 0xFFE808FF]);
+        var gridBG:FlxSprite = FlxGradient.createGradientFlxSprite(1, gridH, [0xFF550083, 0xFF890098]);
         gridBG.scale.x = FlxG.width;
         gridBG.updateHitbox();
         gridBG.scrollFactor.set(0.8, 0.8);
