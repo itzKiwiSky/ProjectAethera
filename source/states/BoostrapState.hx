@@ -15,6 +15,6 @@ class BoostrapState extends FlxState
     {
         SaveUtils.bind("nx_aethera");
         SaveUtils.applyDefaults(UserPreferences);
-        FlxG.switchState(() -> new CustomizationState());
+        FlxG.switchState(() -> new TitleState());
     }
 }

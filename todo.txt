@@ -1,0 +1,5 @@
+[.] Pause menu
+[.] Settings
+[.] Enter play animation
+[.] End play animation
+[.] Splash with text

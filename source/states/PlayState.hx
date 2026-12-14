@@ -59,6 +59,8 @@ class PlayState extends MusicSyncedState
     var returnButton:GameUIButton;
     var objectEditorButton:GameUIButton;
     var cameraMotionTime:Float = 0;
+    
+    @:access(PausedSubstate)
     var isPaused:Bool = false;
     
     static inline var CAMERA_SWAY_X:Float = 8;
@@ -390,7 +392,9 @@ class PlayState extends MusicSyncedState
         
         if (FlxG.keys.justPressed.ESCAPE && !isPaused #if EDITOR_ALLOWED && !playtestMode #end)
         {
-            isPaused = !isPaused;
+            isPaused = true;
+            if (music.playing)
+                music.pause();
             openSubState(new PausedSubstate());
         }
         
