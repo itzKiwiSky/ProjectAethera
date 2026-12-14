@@ -1,27 +1,25 @@
+#if debug
 package states;
 
-import states.substates.LevelSelectSubState.LevelSelectSubstate;
-import flixel.tweens.FlxEase;
-import flixel.tweens.FlxTween;
-import flixel.math.FlxPoint;
-import flixel.util.FlxSpriteUtil;
 import flixel.util.FlxColor;
-import flixel.util.FlxGradient;
-import flixel.FlxSprite;
-import ui.composite.GameUIColorPicker;
 import flixel.FlxG;
 import objects.core.Terminal;
 import flixel.FlxState;
 
 class DebugState extends FlxState
 {
-    static inline var OVERLAP:Float = 256;
+    var terminal:Terminal;
     
     override function create()
     {
-        super.create();
+        terminal = new Terminal(FlxG.width, FlxG.height, "assets/embed/fonts/firacode_regular.ttf", 24);
+        add(terminal);
         
-        openSubState(new LevelSelectSubstate());
+        terminal.setCursorColor(FlxColor.LIME);
+        terminal.drawBox(FrameStyle.DOUBLE, 0, 0, 20, 5);
+        terminal.print("Hello", 2, 2);
+        
+        super.create();
     }
     
     override function update(elapsed:Float)
@@ -29,3 +27,4 @@ class DebugState extends FlxState
         super.update(elapsed);
     }
 }
+#end

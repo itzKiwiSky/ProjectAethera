@@ -1,31 +1,41 @@
 package objects.core;
 
 import core.utils.TTFAtlas;
+import sys.io.File;
+import openfl.display.PNGEncoderOptions;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxBitmapFont;
 import flixel.input.keyboard.FlxKey;
-import flixel.math.FlxPoint;
 import flixel.util.FlxColor;
 import openfl.geom.ColorTransform;
-import openfl.geom.Matrix;
 import openfl.geom.Rectangle;
+import openfl.text.Font;
+import openfl.text.TextLineMetrics;
+import flixel.graphics.FlxGraphic;
+import flixel.graphics.frames.FlxBitmapFont;
+import flixel.math.FlxPoint;
+import openfl.Assets;
+import openfl.display.BitmapData;
+import openfl.geom.Matrix;
+import openfl.text.TextField;
+import openfl.text.TextFormat;
 
 enum abstract FrameStyle(String) to String
 {
-    var line = "┌┐└┘─│";
-    var bold = "┏┓┗┛━┃";
-    var text = "++++-|";
-    var double = "╔╗╚╝═║";
-    var block = "██████";
+    var LINE = "┌┐└┘─│";
+    var BOLD = "┏┓┗┛━┃";
+    var ASCII = "++++-|";
+    var DOUBLE = "╔╗╚╝═║";
+    var BLOCK = "██████";
 }
 
 enum abstract FillStyle(String) to String
 {
-    var block = "█";
-    var semigrid = "▓";
-    var halfgrid = "▒";
-    var grid = "░";
+    var BLOCK = "█";
+    var SEMIGRID = "▓";
+    var HALFGRID = "▒";
+    var GRID = "░";
 }
 
 typedef CursorState =
@@ -52,6 +62,13 @@ enum TermOp
 {
     Char(c:String);
     SetCursor(x:Int, y:Int);
+    SetCursorVisible(v:Bool);
+    ReverseCursor(v:Bool);
+    SetCursorColor(c:FlxColor);
+    SetCursorBackColor(c:FlxColor);
+    Clear(x:Int, y:Int, w:Int, h:Int);
+    Fill(style:FillStyle, x:Int, y:Int, w:Int, h:Int);
+    Frame(style:FrameStyle, x:Int, y:Int, w:Int, h:Int);
 }
 
 class Terminal extends FlxTypedSpriteGroup<FlxSprite>
@@ -109,10 +126,7 @@ class Terminal extends FlxTypedSpriteGroup<FlxSprite>
     {
         super();
         
-        final letters:String = "\u0001"
-            + "☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼ !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{¦}~⌂ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■□";
-            
-        var atlas = TTFAtlas.build(fontPath, fontSize, letters);
+        var atlas:TTFAtlasResult = TTFAtlas.build(fontPath, fontSize);
         
         this.charWidth = atlas.cellW;
         this.charHeight = atlas.cellH;
@@ -309,6 +323,29 @@ class Terminal extends FlxTypedSpriteGroup<FlxSprite>
                         currentCursor.x = x;
                         currentCursor.y = y;
                     }
+                case SetCursorVisible(v):
+                    currentCursor.visible = v;
+                    
+                case ReverseCursor(v):
+                    currentCursor.reversed = v;
+                    
+                case SetCursorColor(c):
+                    currentCursor.cursorColor = c;
+                    
+                case SetCursorBackColor(c):
+                    currentCursor.cursorBackColor = c;
+                    
+                case Clear(x, y, w, h):
+                    if (inBounds(x, y, w, h))
+                        fillArea(" ", x, y, w, h);
+                        
+                case Fill(style, x, y, w, h):
+                    if (inBounds(x, y, w, h))
+                        fillArea(style, x, y, w, h);
+                        
+                case Frame(style, x, y, w, h):
+                    if (inBounds(x, y, w, h))
+                        frameArea(style, x, y, w, h);
             }
         }
         
@@ -364,15 +401,6 @@ class Terminal extends FlxTypedSpriteGroup<FlxSprite>
             dirty: dirty,
         };
         
-    public function print(text:String, x:Int = -1, y:Int = -1):Void
-    {
-        if (x >= 0 && y >= 0)
-            stdin.push(SetCursor(x, y));
-            
-        for (i in 0...text.length)
-            stdin.push(Char(text.charAt(i)));
-    }
-    
     function set_isInterrupted(value:Bool):Bool
     {
         return isInterrupted = value;
@@ -384,5 +412,106 @@ class Terminal extends FlxTypedSpriteGroup<FlxSprite>
         if (cursor != null)
             buildCursorGraphic();
         return value;
+    }
+    
+    inline function inBounds(x:Int, y:Int, w:Int, h:Int):Bool
+        return x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= numCols && y + h <= numRows;
+        
+    function fillArea(char:String, x:Int, y:Int, w:Int, h:Int):Void
+    {
+        for (cy in y...y + h)
+            for (cx in x...x + w)
+                putChar(cx, cy, char);
+    }
+    
+    function frameArea(style:FrameStyle, x:Int, y:Int, w:Int, h:Int):Void
+    {
+        final s:String = style;
+        final left:Int = x;
+        final right:Int = x + w - 1;
+        final top:Int = y;
+        final bottom:Int = y + h - 1;
+        
+        putChar(left, top, s.charAt(0));
+        putChar(right, top, s.charAt(1));
+        putChar(left, bottom, s.charAt(2));
+        putChar(right, bottom, s.charAt(3));
+        
+        for (cx in left + 1...right)
+        {
+            putChar(cx, top, s.charAt(4));
+            putChar(cx, bottom, s.charAt(4));
+        }
+        
+        for (cy in top + 1...bottom)
+        {
+            putChar(left, cy, s.charAt(5));
+            putChar(right, cy, s.charAt(5));
+        }
+    }
+    
+    // ---------------------------------- PUBLIC ---------------------------------- //
+    public function print(text:String, x:Int = -1, y:Int = -1):Void
+    {
+        if (x >= 0 && y >= 0)
+            stdin.push(SetCursor(x, y));
+            
+        for (i in 0...text.length)
+            stdin.push(Char(text.charAt(i)));
+    }
+    
+    public function setCursorPos(x:Int, y:Int):Void
+        stdin.push(SetCursor(x, y));
+        
+    public function setCursorVisible(v:Bool):Void
+        stdin.push(SetCursorVisible(v));
+        
+    public function reverseCursor(v:Bool):Void
+        stdin.push(ReverseCursor(v));
+        
+    public function setCursorColor(c:FlxColor):Void
+        stdin.push(SetCursorColor(c));
+        
+    public function setCursorBackColor(c:FlxColor):Void
+        stdin.push(SetCursorBackColor(c));
+        
+    public function clearRect(x:Int, y:Int, w:Int, h:Int):Void
+        stdin.push(Clear(x, y, w, h));
+        
+    public function fillRect(style:FillStyle, x:Int, y:Int, w:Int, h:Int):Void
+        stdin.push(Fill(style, x, y, w, h));
+        
+    public function drawBox(style:FrameStyle, x:Int, y:Int, w:Int, h:Int):Void
+        stdin.push(Frame(style, x, y, w, h));
+        
+    public function blit(text:String, x:Int, y:Int):Void
+    {
+        for (line in text.split("\n"))
+        {
+            line = StringTools.replace(line, "\r", "");
+            if (line.length == 0)
+                continue;
+                
+            if (y >= numRows)
+                break;
+                
+            print(line, x, y);
+            y++;
+        }
+    }
+    
+    public function blitArray(text:Array<String>, x:Int, y:Int)
+    {
+        for (line in text)
+        {
+            if (line.length == 0)
+                continue;
+                
+            if (y >= numRows)
+                break;
+                
+            print(line, x, y);
+            y++;
+        }
     }
 }
