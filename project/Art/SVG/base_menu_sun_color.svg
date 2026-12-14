@@ -24,9 +24,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#505050"
      inkscape:document-units="mm"
-     inkscape:zoom="0.79155518"
-     inkscape:cx="467.43425"
-     inkscape:cy="332.88898"
+     inkscape:zoom="0.39577759"
+     inkscape:cx="312.04394"
+     inkscape:cy="956.3452"
      inkscape:window-width="1920"
      inkscape:window-height="1009"
      inkscape:window-x="1432"
@@ -39,11 +39,23 @@
        id="linearGradient8"
        inkscape:collect="always">
       <stop
-         style="stop-color:#ffffff;stop-opacity:1;"
-         offset="0"
+         style="stop-color:#ffbc23;stop-opacity:1;"
+         offset="0.02534562"
          id="stop8" />
       <stop
-         style="stop-color:#767676;stop-opacity:1;"
+         style="stop-color:#d5744f;stop-opacity:1;"
+         offset="0.21658985"
+         id="stop2" />
+      <stop
+         style="stop-color:#ab057b;stop-opacity:1;"
+         offset="0.50230414"
+         id="stop1" />
+      <stop
+         style="stop-color:#b9027e;stop-opacity:1;"
+         offset="0.72983873"
+         id="stop3" />
+      <stop
+         style="stop-color:#960996;stop-opacity:1;"
          offset="1"
          id="stop9" />
     </linearGradient>
@@ -146,32 +158,6 @@
          x="0"
          y="69.433342" />
     </clipPath>
-    <filter
-       inkscape:collect="always"
-       style="color-interpolation-filters:sRGB"
-       id="filter10"
-       x="-0.0040380905"
-       y="-0.022864043"
-       width="1.0080762"
-       height="1.0457281">
-      <feGaussianBlur
-         inkscape:collect="always"
-         stdDeviation="0.79645603"
-         id="feGaussianBlur10" />
-    </filter>
-    <filter
-       inkscape:collect="always"
-       style="color-interpolation-filters:sRGB"
-       id="filter11"
-       x="-0.018817969"
-       y="-0.10654909"
-       width="1.0376359"
-       height="1.2130982">
-      <feGaussianBlur
-         inkscape:collect="always"
-         stdDeviation="3.7115774"
-         id="feGaussianBlur11" />
-    </filter>
   </defs>
   <g
      inkscape:label="Camada 1"
@@ -229,30 +215,12 @@
        inkscape:export-xdpi="96"
        inkscape:export-ydpi="96">
       <path
-         id="path10"
-         style="opacity:1;mix-blend-mode:normal;fill:url(#linearGradient9);fill-opacity:1;stroke-width:2.11667;stroke-linecap:round;filter:url(#filter10)"
-         d="M 167.86107,85.681075 140.62708,114.68602 127.70693,137.26036 101.24757,118.43566 54.542924,152.39948 46.880921,126.34396 26.903432,108.99519 0,87.672685 -70.951742,156.03285 h -3.39049 v 3.26647 9.9844 H 399.02371 v -9.9844 -3.26647 h -2.75229 l -57.60475,-68.360165 -32.36547,20.236495 -20.94084,25.63719 -6.60477,-28.78739 -27.23451,18.72961 -10.33167,23.34276 -23.66224,-33.77749 -10.57774,-6.92602 z"
-         clip-path="url(#clipPath10)"
-         sodipodi:nodetypes="ccccccccccccccccccccccccc"
-         inkscape:export-filename="mountains.png"
-         inkscape:export-xdpi="96"
-         inkscape:export-ydpi="96" />
-      <path
          id="path8"
          style="opacity:1;fill:url(#linearGradient9);fill-opacity:1;stroke-width:2.11667;stroke-linecap:round"
-         d="M 167.86107,85.681075 140.62708,114.68602 127.70693,137.26036 101.24757,118.43566 54.542924,152.39948 46.880921,126.34396 26.903432,108.99519 0,87.672685 -70.951742,156.03285 h -3.39049 v 3.26647 9.9844 H 399.02371 v -9.9844 -3.26647 h -2.75229 l -57.60475,-68.360165 -32.36547,20.236495 -20.94084,25.63719 -6.60477,-28.78739 -27.23451,18.72961 -10.33167,23.34276 -23.66224,-33.77749 -10.57774,-6.92602 z"
+         d="M 167.86107,85.681075 140.62708,114.68602 127.70693,137.26036 101.24757,118.43566 54.542924,152.39948 46.880921,126.34396 26.903432,108.99519 0,87.672685 -70.951742,156.03285 h -3.39049 v 3.26647 8.3969 H 399.02371 v -8.3969 -3.26647 h -2.75229 l -57.60475,-68.360165 -32.36547,20.236495 -20.94084,25.63719 -6.60477,-28.78739 -27.23451,18.72961 -10.33167,23.34276 -23.66224,-33.77749 -10.57774,-6.92602 z"
          clip-path="url(#clipPath10)"
          sodipodi:nodetypes="ccccccccccccccccccccccccc"
          inkscape:export-filename="mountains.png"
-         inkscape:export-xdpi="96"
-         inkscape:export-ydpi="96" />
-      <path
-         id="path11"
-         style="opacity:0.57262905;mix-blend-mode:normal;fill:url(#linearGradient9);fill-opacity:1;stroke-width:2.11667;stroke-linecap:round;filter:url(#filter11)"
-         d="M 167.86107,85.681075 140.62708,114.68602 127.70693,137.26036 101.24757,118.43566 54.542924,152.39948 46.880921,126.34396 26.903432,108.99519 0,87.672685 -70.951742,156.03285 h -3.39049 v 3.26647 9.9844 H 399.02371 v -9.9844 -3.26647 h -2.75229 l -57.60475,-68.360165 -32.36547,20.236495 -20.94084,25.63719 -6.60477,-28.78739 -27.23451,18.72961 -10.33167,23.34276 -23.66224,-33.77749 -10.57774,-6.92602 z"
-         clip-path="url(#clipPath10)"
-         sodipodi:nodetypes="ccccccccccccccccccccccccc"
-         inkscape:export-filename="C:\Users\kiwi\Desktop\projects\neonix\assets\images\menu\mountains.png"
          inkscape:export-xdpi="96"
          inkscape:export-ydpi="96" />
     </g>

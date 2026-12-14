@@ -28,8 +28,9 @@ class TitleState extends MusicSyncedState
     
     var timer:Float = 0;
     var startY:Float = 200;
-    var amplitude:Float = 5; // How high/low it moves in pixels
-    var frequency:Float = 3; // How fast it oscillates
+    
+    static inline final AMPLITUDE:Float = 5; // How high/low it moves in pixels
+    static inline final FREQUENCY:Float = 3; // How fast it oscillates
     
     override function create()
     {
@@ -103,7 +104,7 @@ class TitleState extends MusicSyncedState
         if (!alreadyHitEnter)
         {
             timer += elapsed;
-            camObj.y = startY + Math.sin(timer * frequency) * amplitude;
+            camObj.y = startY + Math.sin(timer * FREQUENCY) * AMPLITUDE;
         }
         
         super.update(elapsed);

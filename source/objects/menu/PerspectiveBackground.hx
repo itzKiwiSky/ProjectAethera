@@ -1,5 +1,7 @@
 package objects.menu;
 
+import flixel.group.FlxGroup.FlxTypedGroup;
+import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.util.FlxGradient;
 import flixel.addons.display.FlxBackdrop;
 import flixel.FlxG;
@@ -13,6 +15,16 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
     var botGrid:PerspectiveGrid;
     var mountains:FlxBackdrop;
     var sun:FlxSprite;
+    
+    var trees:Array<PerspectiveGridSprite>;
+    var palmFrames:FlxAtlasFrames;
+    var treeLayerIndex:Int;
+    var distSinceSpawn:Float = 0;
+    
+    public var speed:Float = 200;
+    public var treeSpacing:Float = 160;
+    
+    var startHorizon:Float = 200;
     
     public function new()
     {
@@ -34,11 +46,12 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
         var gridBG:FlxSprite = FlxGradient.createGradientFlxSprite(1, gridH, [0xFF8700D1, 0xFFE808FF]);
         gridBG.scale.x = FlxG.width;
         gridBG.updateHitbox();
+        gridBG.scrollFactor.set(0.8, 0.8);
         add(gridBG);
         
         botGrid = new PerspectiveGrid(0, 0, gridW, gridH);
-        botGrid.fadeHeight = 0.3;
-        botGrid.horizonFade = 0.5;
+        botGrid.fadeHeight = 0.04;
+        botGrid.horizonFade = 0.8;
         botGrid.vanishY = 0;
         botGrid.thickness = 6;
         botGrid.lineColor = 0xFFFF39EB;
@@ -81,13 +94,59 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
         glowMountain.y = mountains.y + mountains.height - glowMountain.height * 0.5;
         glowMountain.alpha = 0.5;
         add(glowMountain);
+        
+        palmFrames = FlxAtlasFrames.fromSparrow("assets/images/menu/palm_trees.png", "assets/images/menu/palm_trees.xml");
+        treeLayerIndex = members.length;
+        trees = new Array<PerspectiveGridSprite>();
     }
     
     override public function update(elapsed:Float):Void
     {
+        var step:Float = speed * elapsed;
+        botGrid.scrollY -= step;
+        
+        distSinceSpawn += step;
+        
+        while (distSinceSpawn >= treeSpacing)
+        {
+            distSinceSpawn -= treeSpacing;
+            spawnTree();
+        }
+        
         super.update(elapsed);
-        // botGrid.scrollX -= 160 * elapsed;
-        botGrid.scrollY -= 200 * elapsed;
-        // mountains.x -= 50 * elapsed;
+        
+        var i:Int = trees.length - 1;
+        while (i >= 0)
+        {
+            var t = trees[i];
+            if (!t.alive)
+            {
+                trees.splice(i, 1);
+                remove(t, true);
+                t.destroy();
+            }
+            i--;
+        }
+    }
+    
+    function createPalm(worldX:Float, useFuturistic:Bool = false):PerspectiveGridSprite
+    {
+        var palm:PerspectiveGridSprite = new PerspectiveGridSprite(botGrid, worldX, botGrid.frameHeight);
+        palm.frames = palmFrames;
+        for (i in 1...6)
+            palm.animation.addByNames('variation$i', ['palm_variation$i'], 0, true);
+            
+        palm.animation.play(useFuturistic ? 'variation5' : 'variation${FlxG.random.int(1, 4)}');
+        palm.anchorY = 1;
+        palm.scrollFactor.set(0.8, 0.8);
+        return palm;
+    }
+    
+    function spawnTree():Void
+    {
+        var side:Int = FlxG.random.bool() ? 1 : -1;
+        var palm = createPalm(side * FlxG.random.float(350, 800));
+        insert(treeLayerIndex, palm);
+        trees.push(palm);
     }
 }

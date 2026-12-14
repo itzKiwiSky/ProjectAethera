@@ -2,8 +2,6 @@ package states;
 
 import objects.menu.PerspectiveBackground;
 import flixel.FlxObject;
-import flixel.addons.display.FlxBackdrop;
-import objects.menu.PerspectiveGrid;
 import openfl.Assets;
 import flixel.math.FlxMath;
 import flixel.group.FlxGroup.FlxTypedGroup;
@@ -45,6 +43,14 @@ class CustomizationState extends FlxState
     var previews:FlxTypedGroup<FlxSprite>;
     var selectedIndex:Int = 0;
     var returning:Bool = false;
+    
+    var timer:Float = 0;
+    var startY:Float = FlxG.height * 0.5;
+    
+    var oscillate:Bool = false;
+    
+    static inline final AMPLITUDE:Float = 5; // How high/low it moves in pixels
+    static inline final FREQUENCY:Float = 3; // How fast it oscillates
     
     override function create()
     {
@@ -89,7 +95,7 @@ class CustomizationState extends FlxState
         
         gradientDeco = new FlxSprite();
         gradientDeco.loadGraphic("assets/images/effects/fx_rad_grad.png");
-        gradientDeco.setGraphicSize(512, 48);
+        gradientDeco.setGraphicSize(512, 8);
         gradientDeco.blend = ADD;
         gradientDeco.updateHitbox();
         gradientDeco.updateHitbox();
@@ -117,7 +123,11 @@ class CustomizationState extends FlxState
         
         FlxTween.tween(camObj, {y: FlxG.height * 0.5}, 1.5, {
             ease: FlxEase.backOut,
-            onComplete: (_) -> canSelect = true,
+            onComplete: (_) ->
+            {
+                canSelect = true;
+                oscillate = true;
+            },
         });
         
         super.create();
