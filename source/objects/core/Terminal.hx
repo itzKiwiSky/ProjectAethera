@@ -1,7 +1,7 @@
 package objects.core;
 
+import flixel.FlxG;
 import core.utils.TTFAtlas;
-import sys.io.File;
 import openfl.display.PNGEncoderOptions;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.FlxSprite;
@@ -79,8 +79,8 @@ class Terminal extends FlxTypedSpriteGroup<FlxSprite>
     
     var font:FlxBitmapFont;
     
-    var terminalWidth:Int = 0;
-    var terminalHeight:Int = 0;
+    public var terminalWidth:Int = 0;
+    public var terminalHeight:Int = 0;
     
     var charWidth:Int = 32;
     var charHeight:Int = 32;
@@ -131,12 +131,12 @@ class Terminal extends FlxTypedSpriteGroup<FlxSprite>
         this.charWidth = atlas.cellW;
         this.charHeight = atlas.cellH;
         
-        this.terminalWidth = width;
-        this.terminalHeight = height;
+        this.terminalWidth = Std.int(width / charWidth);
+        this.terminalHeight = Std.int(height / charHeight);
         
         this.font = atlas.font;
-        numCols = Std.int(width / charWidth);
-        numRows = Std.int(height / charHeight);
+        numCols = this.terminalWidth;
+        numRows = this.terminalHeight;
         
         for (y in 0...numRows)
         {
@@ -353,7 +353,7 @@ class Terminal extends FlxTypedSpriteGroup<FlxSprite>
         accumulator = (stdin.length == 0) ? 0 : fb;
     }
     
-    function advanceLine():Void
+    public function advanceLine():Void
     {
         currentCursor.y++;
         if (currentCursor.y >= numRows)
@@ -475,7 +475,7 @@ class Terminal extends FlxTypedSpriteGroup<FlxSprite>
     public function setCursorBackColor(c:FlxColor):Void
         stdin.push(SetCursorBackColor(c));
         
-    public function clearRect(x:Int, y:Int, w:Int, h:Int):Void
+    public function clearRect(x:Int = 1, y:Int = 1, w:Int = 1, h:Int = 1):Void
         stdin.push(Clear(x, y, w, h));
         
     public function fillRect(style:FillStyle, x:Int, y:Int, w:Int, h:Int):Void

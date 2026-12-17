@@ -1,35 +1,23 @@
 package states.substates;
 
+import objects.menu.MusicInfoSprite;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.text.FlxText;
 import flixel.math.FlxMath;
-import flixel.graphics.frames.FlxAtlasFrames;
 import states.PlayState;
 import core.Conductor;
 import core.save.UserPreferences;
 import flixel.sound.FlxSound;
-import core.Global;
 import objects.menu.SongListMenu;
 import core.level.Level;
-import core.utils.Paths;
-import openfl.media.Sound;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxSpriteUtil;
 import flixel.math.FlxPoint;
 import core.MusicSyncedSubstate;
-import flixel.util.FlxGradient;
 import flixel.util.FlxColor;
 import flixel.FlxG;
 import flixel.FlxSprite;
-
-typedef CapeShake =
-{
-    var time:Float;
-    var duration:Float;
-    var intensity:Float;
-    var baseAngle:Float;
-}
 
 inline final OVERLAP:Float = 256;
 inline final capeSize:Int = 190;
@@ -104,13 +92,13 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         topBase.updateHitbox();
         topBase.y = -300;
         add(topBase);
-        
-        musInfo = new MusicInfoSprite(songList);
-        add(musInfo);
-        
+
         songTitles = [];
         for (songName in songList)
             songTitles.push(getSongData(songName));
+
+        musInfo = new MusicInfoSprite(songList);
+        add(musInfo);
             
         songListMenu = new SongListMenu(songTitles.map(n -> n.meta.title), songTitles, currentlySelectedSong);
         songListMenu.x = FlxG.width * 2;
@@ -396,128 +384,4 @@ class TransitionSprite extends FlxSprite
         for (v in vertices)
             v.put();
     }
-}
-
-class MusicInfoSprite extends FlxTypedSpriteGroup<FlxSprite>
-{
-    var shakeCape:CapeShake = {
-        time: 0,
-        duration: 0,
-        intensity: 0,
-        baseAngle: 0,
-    };
-    
-    var songList:Array<String> = [];
-    
-    var cape:FlxSprite;
-    var capeBorder:FlxSprite;
-    var songName:FlxText;
-    var songAuthor:FlxText;
-    
-    public var currentlySelectedSong:Int = 0;
-    
-    public function new(sl:Array<String>)
-    {
-        super();
-        
-        y = FlxG.height;
-        
-        var pos:Float = 190;
-        
-        cape = new FlxSprite();
-        songList = sl;
-        cape.makeGraphic(capeSize, capeSize, FlxColor.WHITE);
-        updateCape();
-        cape.y = pos;
-        add(cape);
-        
-        capeBorder = new FlxSprite();
-        capeBorder.loadGraphic("assets/images/menu/cape_border.png");
-        capeBorder.setGraphicSize(capeSize, capeSize);
-        capeBorder.updateHitbox();
-        capeBorder.x = cape.x;
-        capeBorder.y = pos;
-        add(capeBorder);
-        
-        pos += cape.height + 32;
-        
-        songName = new FlxText();
-        songName.font = NEXA_FONT_BOLD_PATH;
-        songName.size = 24;
-        songName.text = "${text_song_name}";
-        songName.updateHitbox();
-        songName.x = 64;
-        songName.y = pos;
-        songName.color = FlxColor.WHITE;
-        add(songName);
-        
-        pos += songName.height + 24;
-        
-        songAuthor = new FlxText();
-        songAuthor.font = NEXA_FONT_LIGHT_PATH;
-        songAuthor.size = 16;
-        songAuthor.text = "${text_author_music}";
-        songAuthor.updateHitbox();
-        songAuthor.x = 64;
-        songAuthor.y = pos;
-        songAuthor.color = FlxColor.WHITE;
-        add(songAuthor);
-    }
-    
-    public function updateCape()
-    {
-        @:privateAccess(LevelselectSubstate)
-        cape.loadGraphic('assets/images/menu/capes/${LevelSelectSubstate.songList[LevelSelectSubstate.currentlySelectedSong]}.png');
-        cape.setGraphicSize(capeSize, capeSize);
-        
-        cape.updateHitbox();
-        cape.x = 64;
-    }
-    
-    public function updateText()
-    {
-        @:privateAccess(LevelSelectSubstate) {
-            songName.text = LevelSelectSubstate.songTitles[LevelSelectSubstate.currentlySelectedSong].meta.title;
-            songName.updateHitbox();
-            songAuthor.text = LevelSelectSubstate.songTitles[LevelSelectSubstate.currentlySelectedSong].meta.artist;
-            songAuthor.updateHitbox();
-        }
-    }
-    
-    public function shakeAngle(duration:Float, intensity:Float)
-    {
-        shakeCape.duration = duration;
-        shakeCape.time = duration;
-        shakeCape.intensity = intensity;
-    }
-    
-    public function updateShake(spr:FlxSprite, elapsed:Float)
-    {
-        if (shakeCape.time > 0)
-        {
-            shakeCape.time -= elapsed;
-            var decay = Math.max(shakeCape.time / shakeCape.duration, 0); // 1 -> 0
-            spr.angle = shakeCape.baseAngle + FlxG.random.float(-1, 1) * shakeCape.intensity * decay;
-        }
-        else
-            spr.angle = shakeCape.baseAngle;
-    }
-    
-    override function update(elapsed:Float)
-    {
-        super.update(elapsed);
-        if (shakeCape.time > 0)
-        {
-            shakeCape.time -= elapsed;
-            var decay = Math.max(shakeCape.time / shakeCape.duration, 0); // 1 -> 0
-            cape.angle = shakeCape.baseAngle + FlxG.random.float(-1, 1) * shakeCape.intensity * decay;
-        }
-        else
-            cape.angle = shakeCape.baseAngle;
-            
-        capeBorder.angle = cape.angle;
-    }
-    
-    public function beatHit()
-        shakeAngle(0.25, FlxG.random.float(4, 6));
 }

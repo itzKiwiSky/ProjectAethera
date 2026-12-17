@@ -11,6 +11,7 @@ import openfl.display.BitmapData;
 import openfl.geom.Matrix;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
+import flixel.FlxG;
 
 typedef TTFAtlasResult =
 {
@@ -20,7 +21,7 @@ typedef TTFAtlasResult =
 }
 
 /**
- * Simple class to generate `FlxBitmapFonts` 
+ * Simple class to generate `FlxBitmapFont` 
  * Used on `Terminal` class
  */
 class TTFAtlas
@@ -33,7 +34,78 @@ class TTFAtlas
     static inline var LETTERS:String = "\u0001"
         + "☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼ !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{¦}~⌂ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■□";
         
+    static final cache:Map<String, TTFAtlasResult> = new Map();
+    
     public static function build(fontPath:String, size:Int):TTFAtlasResult
+    {
+        final key:String = 'ttf:$fontPath:$size';
+        
+        if (cache.exists(key))
+            return cache.get(key);
+            
+        var atlas:BitmapData;
+        var cellW:Int;
+        var cellH:Int;
+        
+        if (FlxG.bitmap.checkCache(key))
+        {
+            final cached:FlxGraphic = FlxG.bitmap.get(key);
+            final cachedSize = cacheSizes.get(key);
+            
+            if (cachedSize != null)
+            {
+                cellW = cachedSize.cellW;
+                cellH = cachedSize.cellH;
+            }
+            else
+            {
+                final measured = measureFont(fontPath, size);
+                cellW = measured.cellW;
+                cellH = measured.cellH;
+                cacheSizes.set(key, measured);
+            }
+            
+            final font:FlxBitmapFont = FlxBitmapFont.fromMonospace(cached, LETTERS, FlxPoint.get(cellW, cellH), null, FlxPoint.get(PADDING, PADDING));
+            
+            final result:TTFAtlasResult = {font: font, cellW: cellW, cellH: cellH};
+            cache.set(key, result);
+            return result;
+        }
+        
+        final generated = generateFontBitmap(fontPath, size);
+        atlas = generated.atlas;
+        cellW = generated.cellW;
+        cellH = generated.cellH;
+        
+        cacheSizes.set(key, {cellW: cellW, cellH: cellH});
+        
+        final graphic:FlxGraphic = FlxGraphic.fromBitmapData(atlas, false, 'ttf:$fontPath:$size');
+        final font:FlxBitmapFont = FlxBitmapFont.fromMonospace(graphic, LETTERS, FlxPoint.get(cellW, cellH), null, FlxPoint.get(PADDING, PADDING));
+        
+        final result:TTFAtlasResult = {font: font, cellW: cellW, cellH: cellH};
+        cache.set(key, result);
+        return result;
+    }
+    
+    static final cacheSizes:Map<String, {cellW:Int, cellH:Int}> = new Map();
+    
+    static function measureFont(fontPath:String, size:Int):{cellW:Int, cellH:Int}
+    {
+        final ttf:Font = Assets.getFont(fontPath);
+        
+        var tf:TextField = new TextField();
+        tf.embedFonts = true;
+        tf.defaultTextFormat = new TextFormat(ttf.fontName, size, 0xFFFFFF);
+        tf.text = "M";
+        
+        final m:TextLineMetrics = tf.getLineMetrics(0);
+        return {
+            cellW: Math.ceil(m.width),
+            cellH: Math.ceil(m.ascent + m.descent)
+        };
+    }
+    
+    static function generateFontBitmap(fontPath:String, size:Int):{atlas:BitmapData, cellW:Int, cellH:Int}
     {
         final ttf:Font = Assets.getFont(fontPath);
         
@@ -73,11 +145,6 @@ class TTFAtlas
             atlas.draw(tf, matrix, null, null, clip);
         }
         
-        // File.saveBytes("output.png", atlas.encode(atlas.rect, new PNGEncoderOptions()));
-        
-        final graphic:FlxGraphic = FlxGraphic.fromBitmapData(atlas, false, 'ttf:$fontPath:$size');
-        final font:FlxBitmapFont = FlxBitmapFont.fromMonospace(graphic, LETTERS, FlxPoint.get(cellW, cellH), null, FlxPoint.get(PADDING, PADDING));
-        
-        return {font: font, cellW: cellW, cellH: cellH};
+        return {atlas: atlas, cellW: cellW, cellH: cellH};
     }
 }
