@@ -32,10 +32,22 @@ class TitleState extends MusicSyncedState
     static inline final AMPLITUDE:Float = 5; // How high/low it moves in pixels
     static inline final FREQUENCY:Float = 3; // How fast it oscillates
     
-    override function create()
+    public function new()
     {
+        super();
         FlxG.camera.bgColor = 0xFF090312;
         
+        camObj = new FlxObject();
+        camObj.screenCenter();
+        camObj.y = FlxG.height * 2;
+        startY = camObj.y;
+        add(camObj);
+        
+        FlxG.camera.follow(camObj, null, 0.4);
+    }
+    
+    override function create()
+    {
         sun = new FlxSprite();
         sun.loadGraphic("assets/images/menu/sun.png");
         sun.updateHitbox();
@@ -77,21 +89,14 @@ class TitleState extends MusicSyncedState
         
         final blackObject:FlxSprite = new FlxSprite();
         blackObject.makeGraphic(1, 1, FlxColor.BLACK);
-        blackObject.setGraphicSize(FlxG.width, FlxG.height * 2);
+        blackObject.setGraphicSize(FlxG.width, FlxG.height);
         blackObject.updateHitbox();
         blackObject.y = FlxG.height;
         add(blackObject);
         
         Global.playDefaultMenuSong();
         
-        camObj = new FlxObject();
-        camObj.screenCenter();
-        startY = camObj.y;
-        add(camObj);
-        
-        FlxG.camera.follow(camObj, null, 0.4);
-        
-        Conductor.changeBPM(91);
+        Conductor.changeBPM(100);
         
         super.create();
     }

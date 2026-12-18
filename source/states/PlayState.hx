@@ -404,14 +404,6 @@ class PlayState extends MusicSyncedState
                 FlxG.switchState(() -> new EditorState());
         }
         
-        if (FlxG.keys.justPressed.ESCAPE && !isPaused #if EDITOR_ALLOWED && !playtestMode #end)
-        {
-            isPaused = true;
-            if (music.playing)
-                music.pause();
-            openSubState(new PausedSubstate());
-        }
-        
         if (playtestMode)
         {
             if (FlxG.keys.justPressed.R)
@@ -424,6 +416,15 @@ class PlayState extends MusicSyncedState
             }
         }
         #end
+        
+        // pause menu with conditional compilation flag //
+        if (FlxG.keys.justPressed.ESCAPE && !isPaused #if EDITOR_ALLOWED && !playtestMode #end)
+        {
+            isPaused = true;
+            if (music.playing)
+                music.pause();
+            openSubState(new PausedSubstate());
+        }
         
         player.updatePlayer(elapsed);
         
@@ -496,6 +497,16 @@ class PlayState extends MusicSyncedState
             music.destroy();
             music = null;
         }
+    }
+    
+    override function closeSubState()
+    {
+        super.closeSubState();
+        if (!isPaused)
+            return;
+            
+        if (music != null)
+            music.play();
     }
     
     override public function destroy()
