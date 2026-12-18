@@ -180,7 +180,7 @@ class PlayState extends MusicSyncedState
             
             final deathTime:Float = music.time;
             music.pause();
-            FlxTimer.wait(1, () ->
+            FlxTimer.wait(0.35, () ->
             {
                 if (music == null)
                     return;
@@ -379,6 +379,20 @@ class PlayState extends MusicSyncedState
         if (runtime.hits(player.hitbox))
             player.damage();
             
+        #if debug
+        if (FlxG.keys.justPressed.END)
+        {
+            if (music != null)
+                music.time = music.length;
+        }
+        
+        if (FlxG.keys.justPressed.Q)
+        {
+            player.health = 0;
+            player.damage();
+        }
+        #end
+        
         #if EDITOR_ALLOWED
         if (FlxG.keys.justPressed.SEVEN)
         {
@@ -408,14 +422,6 @@ class PlayState extends MusicSyncedState
                     Conductor.songPosition = songStartTime;
                 }
             }
-        }
-        #end
-        
-        #if debug
-        if (FlxG.keys.justPressed.Q)
-        {
-            player.health = 0;
-            player.damage();
         }
         #end
         

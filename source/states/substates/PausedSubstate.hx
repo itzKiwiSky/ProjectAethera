@@ -1,11 +1,11 @@
 package states.substates;
 
+import flixel.util.FlxGradient;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.text.FlxText;
 import flixel.FlxSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import objects.core.Terminal;
 import flixel.FlxG;
 import flixel.util.FlxColor;
 import flixel.FlxCamera;
@@ -24,15 +24,14 @@ class PausedSubstate extends FlxSubState
     var idx:Int = 0;
     var posTextX:Float = -256;
     
-    var elements:FlxTypedGroup<FlxSprite>;
-    var options:Array<OptionElement> = [
-        createElement("Resume", () -> {}),
-        createElement("Restart level", () -> {}),
-        createElement("back to level select", () -> {}),
-        createElement("back to main menu", () -> {}),
-    ];
+    var elements:FlxTypedGroup<FlxText>;
+    var options:Array<OptionElement>;
+    
+    var selector:FlxSprite;
     
     var selectedIndex:Int = 0;
+    
+    var canSelect:Bool = false;
     
     override function create()
     {
@@ -40,11 +39,22 @@ class PausedSubstate extends FlxSubState
         subCamera.bgColor = FlxColor.TRANSPARENT; // Optional semi-transparent background
         FlxG.cameras.add(subCamera, false);
         
-        elements = new FlxTypedGroup<FlxSprite>();
+        elements = new FlxTypedGroup<FlxText>();
         add(elements);
+        
+        options = [
+            createElement("Resume", () ->
+            {
+                closeMenu();
+            }),
+            createElement("Restart level", () -> {}),
+            createElement("back to level select", () -> {}),
+            createElement("back to main menu", () -> {}),
+        ];
         
         var startY:Float = 80;
         var idx:Int = 0;
+        var lastHeight:Int = 0;
         for (element in options)
         {
             final fontSize:Int = 32;
@@ -55,9 +65,16 @@ class PausedSubstate extends FlxSubState
             text.updateHitbox();
             text.x = posTextX;
             text.y = startY + (text.height + fontSize + 4) * idx;
+            lastHeight = Std.int(text.height + fontSize + 4);
             idx++;
             elements.add(text);
         }
+        
+        selector = FlxGradient.createGradientFlxSprite(512, lastHeight, [FlxColor.PURPLE, FlxColor.TRANSPARENT], 1, 0);
+        selector.blend = ADD;
+        selector.updateHitbox();
+        
+        add(selector);
         
         openTransition();
     }
@@ -67,10 +84,14 @@ class PausedSubstate extends FlxSubState
         posTextX = -256;
         FlxTween.num(posTextX, 40, 0.65, {
             ease: FlxEase.backOut,
+            onComplete: (_) -> canSelect = true,
         }, (n:Float) ->
             {
                 posTextX = n;
             });
+        FlxTween.tween(selector, {alpha: 1}, 0.65, {
+            ease: FlxEase.sineIn
+        });
     }
     
     function closeTransition()
@@ -82,6 +103,16 @@ class PausedSubstate extends FlxSubState
             {
                 posTextX = n;
             });
+            
+        FlxTween.tween(selector, {alpha: 0}, 0.4, {
+            ease: FlxEase.sineIn
+        });
+    }
+    
+    function closeMenu()
+    {
+        canSelect = false;
+        closeTransition();
     }
     
     override function update(elapsed:Float)
@@ -89,6 +120,45 @@ class PausedSubstate extends FlxSubState
         super.update(elapsed);
         for (text in elements)
             text.x = posTextX;
+            
+        var selectedText:FlxText = elements.members[selectedIndex];
+        var targetY:Float = selectedText.y + (selectedText.height - selector.height) * 0.5;
+        selector.y += (targetY - selector.y) * 0.06;
+        
+        if (FlxG.keys.anyJustPressed([DOWN, S]))
+            selectDown();
+        if (FlxG.keys.anyJustPressed([UP, W]))
+            selectUp();
+        if (FlxG.keys.justPressed.ENTER)
+        {
+            var action:Void->Void = options[selectedIndex].action;
+            if (action != null)
+                action();
+        }
+        if (FlxG.keys.justPressed.ESCAPE)
+            closeMenu();
+    }
+    
+    inline function selectUp():Void
+    {
+        if (selectedIndex <= 0)
+            return;
+            
+        selectedIndex--;
+    }
+    
+    inline function selectDown():Void
+    {
+        if (selectedIndex < 0 || selectedIndex >= elements.members.length - 1)
+            return;
+            
+        selectedIndex++;
+    }
+    
+    function callRestart()
+    {
+        closeMenu();
+        PlayState.needRestart = true;
     }
     
     inline function createElement(name:String, action:Void->Void):OptionElement
