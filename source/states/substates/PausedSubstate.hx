@@ -65,6 +65,7 @@ class PausedSubstate extends FlxSubState
             text.updateHitbox();
             text.x = posTextX;
             text.y = startY + (text.height + fontSize + 4) * idx;
+            text.cameras = [subCamera];
             lastHeight = Std.int(text.height + fontSize + 4);
             idx++;
             elements.add(text);
@@ -73,6 +74,7 @@ class PausedSubstate extends FlxSubState
         selector = FlxGradient.createGradientFlxSprite(512, lastHeight, [FlxColor.PURPLE, FlxColor.TRANSPARENT], 1, 0);
         selector.blend = ADD;
         selector.updateHitbox();
+        selector.cameras = [subCamera];
         
         add(selector);
         
@@ -124,6 +126,9 @@ class PausedSubstate extends FlxSubState
         var selectedText:FlxText = elements.members[selectedIndex];
         var targetY:Float = selectedText.y + (selectedText.height - selector.height) * 0.5;
         selector.y += (targetY - selector.y) * 0.06;
+
+        if (!canSelect)
+            return;
         
         if (FlxG.keys.anyJustPressed([DOWN, S]))
             selectDown();

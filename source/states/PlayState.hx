@@ -426,8 +426,9 @@ class PlayState extends MusicSyncedState
             openSubState(new PausedSubstate());
         }
         
-        player.updatePlayer(elapsed);
-        
+        if (!isPaused)
+            player.updatePlayer(elapsed);
+            
         resetLevel();
     }
     
@@ -505,6 +506,7 @@ class PlayState extends MusicSyncedState
         if (!isPaused)
             return;
             
+        isPaused = false;
         if (music != null)
             music.play();
     }
