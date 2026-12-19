@@ -13,8 +13,7 @@ class BoostrapState extends FlxState
 {
     override function create()
     {
-        SaveUtils.bind("nx_aethera");
-        SaveUtils.applyDefaults(UserPreferences);
+        SaveUtils.bind("nx_aethera", UserPreferences);
         FlxG.switchState(() -> new SplashState());
     }
 }

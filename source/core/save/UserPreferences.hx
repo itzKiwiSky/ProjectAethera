@@ -9,10 +9,12 @@ typedef PlayerStats =
     var falls:Int;
 }
 
+@:keep
 @:structInit
 class UserPreferences
 {
     public static var icon:Int = 1;
+    public static var frames:Int = 10;
     public static var mapsBeaten:Map<String, Bool> = [];
     
     public static var achievements:Map<String, Bool> = [];
