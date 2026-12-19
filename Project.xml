@@ -56,7 +56,7 @@
 
 	<haxelib name="flixel" />
 	<haxelib name="flixel-addons" />
-	<haxelib name="flixel-waveform" />
+	<haxelib name="flixel-waveform" if="EDITOR_ALLOWED" />
 	<haxelib name="haxe-addons" />
 
 	<haxelib name="echo" />
@@ -104,8 +104,10 @@
 
 	<!--Place
 	custom nodes like icons here-->
-	<haxeflag name="-v" if="debug" />
 	<define name="HXCPP_COMPILE_THREADS" value="8" />
-	<define name="HXCPP_VERBOSE" if="debug" />
 
+	<icon path="project/icons/icon_16.png" size="16" />
+	<icon path="project/icons/icon_32.png" size="32" />
+	<icon path="project/icons/icon_64.png" size="64" />
+	<icon path="project/icons/icon_512.png" />
 </project>
