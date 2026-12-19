@@ -3,7 +3,7 @@ package states;
 import flixel.input.gamepad.FlxGamepad;
 import flixel.math.FlxMath;
 import core.Global;
-import states.substates.LevelSelectSubState;
+import states.substates.LevelSelectSubState.LevelSelectSubstate;
 import flixel.util.FlxGradient;
 import objects.menu.PerspectiveGrid;
 import objects.menu.SelectionItem;
@@ -28,6 +28,8 @@ typedef MenuItem =
 
 class MainMenuState extends FlxState
 {
+    var openLevelSelectOnCreate:Bool;
+
     var camObj:FlxObject;
     var sun:FlxSprite;
     
@@ -59,9 +61,10 @@ class MainMenuState extends FlxState
      */
     var items:Array<MenuItem> = [];
     
-    public function new()
+    public function new(openLevelSelectOnCreate:Bool = false)
     {
         super();
+        this.openLevelSelectOnCreate = openLevelSelectOnCreate;
         persistentUpdate = true;
     }
     
@@ -92,9 +95,7 @@ class MainMenuState extends FlxState
                 iconID: "normal_mode",
                 onClick: () ->
                 {
-                    if (FlxG.sound.music != null)
-                        FlxG.sound.music.fadeOut(1);
-                    openSubState(new LevelSelectSubstate());
+                    openLevelSelect();
                 },
                 isLocked: false
             },
@@ -208,6 +209,16 @@ class MainMenuState extends FlxState
         add(gradBot);
         
         super.create();
+
+        if (openLevelSelectOnCreate)
+            openLevelSelect();
+    }
+
+    function openLevelSelect():Void
+    {
+        if (FlxG.sound.music != null)
+            FlxG.sound.music.fadeOut(1);
+        openSubState(new LevelSelectSubstate());
     }
     
     inline function createIconSprite(id:String):FlxSprite

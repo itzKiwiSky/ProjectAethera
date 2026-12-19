@@ -458,7 +458,7 @@ class PlayState extends MusicSyncedState
     
     public function resetLevel()
     {
-        if (needRestart)
+        if (needRestart && !isPaused)
         {
             grayscale.strength = 0;
             if (music != null)

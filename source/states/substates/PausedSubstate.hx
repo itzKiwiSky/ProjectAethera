@@ -10,6 +10,8 @@ import flixel.FlxG;
 import flixel.util.FlxColor;
 import flixel.FlxCamera;
 import flixel.FlxSubState;
+import states.MainMenuState;
+import states.PlayState;
 
 typedef OptionElement =
 {
@@ -47,9 +49,9 @@ class PausedSubstate extends FlxSubState
             {
                 closeMenu();
             }),
-            createElement("Restart level", () -> {}),
-            createElement("back to level select", () -> {}),
-            createElement("back to main menu", () -> {}),
+            createElement("Restart level", callRestart),
+            createElement("Back to level select", () -> returnToMenu(true)),
+            createElement("Back to main menu", () -> returnToMenu(false)),
         ];
         
         var startY:Float = 80;
@@ -166,6 +168,13 @@ class PausedSubstate extends FlxSubState
         PlayState.needRestart = true;
     }
     
+    function returnToMenu(openLevelSelect:Bool):Void
+    {
+        canSelect = false;
+        subCamera.fade(FlxColor.BLACK, 0.4, false, () ->
+            FlxG.switchState(() -> new MainMenuState(openLevelSelect)));
+    }
+
     inline function createElement(name:String, action:Void->Void):OptionElement
         return {
             title: name,
