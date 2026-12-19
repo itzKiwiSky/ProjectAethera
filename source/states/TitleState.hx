@@ -25,6 +25,7 @@ class TitleState extends MusicSyncedState
     var camObj:FlxObject;
     
     var alreadyHitEnter:Bool = false;
+    var canSwing:Bool = false;
     
     var timer:Float = 0;
     var startY:Float = 200;
@@ -40,7 +41,7 @@ class TitleState extends MusicSyncedState
         camObj = new FlxObject();
         camObj.screenCenter();
         camObj.y = FlxG.height * 2;
-        startY = camObj.y;
+        startY = FlxG.height / 2;
         add(camObj);
         
         FlxG.camera.follow(camObj, null, 0.4);
@@ -89,7 +90,7 @@ class TitleState extends MusicSyncedState
         
         final blackObject:FlxSprite = new FlxSprite();
         blackObject.makeGraphic(1, 1, FlxColor.BLACK);
-        blackObject.setGraphicSize(FlxG.width, FlxG.height);
+        blackObject.setGraphicSize(FlxG.width, FlxG.height * 2);
         blackObject.updateHitbox();
         blackObject.y = FlxG.height;
         add(blackObject);
@@ -97,6 +98,11 @@ class TitleState extends MusicSyncedState
         Global.playDefaultMenuSong();
         
         Conductor.changeBPM(100);
+        
+        FlxTween.tween(camObj, {y: startY}, 2, {
+            ease: FlxEase.backOut,
+            onComplete: (_) -> canSwing = true
+        });
         
         super.create();
     }
@@ -106,7 +112,7 @@ class TitleState extends MusicSyncedState
         if (FlxG.sound.music != null)
             Conductor.songPosition = FlxG.sound.music.time;
             
-        if (!alreadyHitEnter)
+        if (!alreadyHitEnter && canSwing)
         {
             timer += elapsed;
             camObj.y = startY + Math.sin(timer * FREQUENCY) * AMPLITUDE;
@@ -118,7 +124,7 @@ class TitleState extends MusicSyncedState
         if (logoScale > 1)
             logoScale = FlxMath.lerp(logoScale, 1, 0.0745);
             
-        if (FlxG.keys.justPressed.ENTER && !alreadyHitEnter)
+        if (FlxG.keys.justPressed.ENTER && !alreadyHitEnter && canSwing)
         {
             alreadyHitEnter = true;
             FlxG.camera.flash(FlxColor.WHITE, 1, () ->
