@@ -2,36 +2,75 @@ package core;
 
 import core.save.UserPreferences;
 import flixel.FlxG;
+import flixel.sound.FlxSound;
 
 class Global
 {
+    public static var globalMusic:Null<FlxSound>;
+    static var globalMusicPath:Null<String>;
+
     /**
-     * (Helper function) Create the global `FlxG.sound.music` instance
+     * Create the persistent menu music sound.
      * @param path the audio path
      */
-    public static inline function tryCreateMusicInstance(path:String)
+    public static function tryCreateMusicInstance(path:String):Void
     {
-        if (FlxG.sound.music == null)
-            FlxG.sound.music = FlxG.sound.load(path);
+        if (globalMusic != null && globalMusicPath == path)
+            return;
+
+        if (globalMusic != null)
+        {
+            globalMusic.stop();
+            globalMusic.destroy();
+        }
+
+        globalMusic = FlxG.sound.load(path);
+        globalMusic.persist = true;
+        globalMusicPath = path;
     }
-    
+
     /**
      * Plays a song on menu based on the path, 
      * @param path the audio path
      * @param bpm the song BPM
      */
-    public static inline function playMenuAudio(path:String, bpm:Float)
+    public static function playMenuAudio(path:String, bpm:Float):Void
     {
         tryCreateMusicInstance(path);
-        
-        FlxG.sound.music.persist = true;
-        FlxG.sound.music.looped = true;
-        FlxG.sound.music.volume = UserPreferences.musicVolume;
-        
-        if (!FlxG.sound.music.playing)
-            FlxG.sound.music.play();
-            
+
+        final music:FlxSound = globalMusic;
+        music.persist = true;
+        music.looped = true;
+        music.volume = UserPreferences.musicVolume;
+
+        if (!music.playing)
+            music.play();
+
         Conductor.changeBPM(bpm);
+    }
+
+    public static function pauseMenuAudio():Void
+    {
+        if (globalMusic != null && globalMusic.playing)
+            globalMusic.pause();
+    }
+
+    public static function fadeOutMenuAudio(duration:Float):Void
+    {
+        if (globalMusic != null && globalMusic.playing)
+            globalMusic.fadeOut(duration);
+    }
+
+    public static function fadeInMenuAudio(duration:Float):Void
+    {
+        if (globalMusic != null)
+            globalMusic.fadeIn(duration, 0, UserPreferences.musicVolume);
+    }
+
+    public static function syncConductorToMenuAudio():Void
+    {
+        if (globalMusic != null)
+            Conductor.songPosition = globalMusic.time;
     }
     
     /**
@@ -40,9 +79,6 @@ class Global
     public static function playDefaultMenuSong()
     {
         final path:String = "assets/embed/music/miami_sky.ogg";
-        tryCreateMusicInstance(path);
-        
-        if (!FlxG.sound.music.playing)
-            playMenuAudio(path, 133);
+        playMenuAudio(path, 133);
     }
 }

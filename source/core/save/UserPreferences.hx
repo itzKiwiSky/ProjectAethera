@@ -4,6 +4,7 @@ typedef PlayerStats =
 {
     var jumps:Int;
     var deaths:Int;
+    var hits:Int;
     var totalAttemps:Int;
     var stars:Int;
     var falls:Int;
@@ -22,6 +23,7 @@ class UserPreferences
     public static var stats:PlayerStats = {
         jumps: 0,
         deaths: 0,
+        hits: 0,
         totalAttemps: 0,
         stars: 0,
         falls: 0,

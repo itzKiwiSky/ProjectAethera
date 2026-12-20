@@ -29,7 +29,7 @@ typedef MenuItem =
 class MainMenuState extends FlxState
 {
     var openLevelSelectOnCreate:Bool;
-
+    
     var camObj:FlxObject;
     var sun:FlxSprite;
     
@@ -114,8 +114,7 @@ class MainMenuState extends FlxState
                 iconID: "editor",
                 onClick: () ->
                 {
-                    if (FlxG.sound.music != null)
-                        FlxG.sound.music.pause();
+                    Global.pauseMenuAudio();
                     FlxG.switchState(() -> new EditorState());
                 },
                 isLocked: false
@@ -162,7 +161,7 @@ class MainMenuState extends FlxState
         add(topGrid);
         
         sun = new FlxSprite();
-        sun.loadGraphic("assets/images/menu/sun.png");
+        sun.loadGraphic("assets/images/menu/shared/sun.png");
         sun.scale.set(0.75, 0.75);
         sun.updateHitbox();
         sun.screenCenter();
@@ -209,22 +208,21 @@ class MainMenuState extends FlxState
         add(gradBot);
         
         super.create();
-
+        
         if (openLevelSelectOnCreate)
             openLevelSelect();
     }
-
+    
     function openLevelSelect():Void
     {
-        if (FlxG.sound.music != null)
-            FlxG.sound.music.fadeOut(1);
+        Global.fadeOutMenuAudio(1);
         openSubState(new LevelSelectSubstate());
     }
     
     inline function createIconSprite(id:String):FlxSprite
     {
         var sprIcons:FlxSprite = new FlxSprite();
-        sprIcons.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/menu_icons.png", "assets/images/menu/menu_icons.xml");
+        sprIcons.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/mainmenu/menu_icons.png", "assets/images/menu/mainmenu/menu_icons.xml");
         sprIcons.animation.addByPrefix("error", "errorIcon", 1, true);
         sprIcons.animation.addByPrefix("export", "exportIcon", 1, true);
         sprIcons.animation.addByPrefix("import", "importIcon", 1, true);

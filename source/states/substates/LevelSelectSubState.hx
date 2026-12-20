@@ -1,6 +1,7 @@
 package states.substates;
 
 import objects.menu.MusicInfoSprite;
+import core.Global;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.text.FlxText;
 import flixel.math.FlxMath;
@@ -259,8 +260,7 @@ class LevelSelectSubstate extends MusicSyncedSubstate
                     ease: FlxEase.sineIn,
                     onComplete: (_) ->
                     {
-                        if (FlxG.sound.music != null)
-                            FlxG.sound.music.fadeIn(1);
+                        Global.fadeInMenuAudio(1);
                             
                         _parentState.persistentDraw = true;
                         _parentState.persistentUpdate = true;

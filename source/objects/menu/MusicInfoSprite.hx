@@ -54,7 +54,7 @@ class MusicInfoSprite extends FlxTypedSpriteGroup<FlxSprite>
         add(cape);
         
         capeBorder = new FlxSprite();
-        capeBorder.loadGraphic("assets/images/menu/cape_border.png");
+        capeBorder.loadGraphic("assets/images/menu/levelselect/cape_border.png");
         capeBorder.setGraphicSize(capeSize, capeSize);
         capeBorder.updateHitbox();
         capeBorder.x = cape.x;
@@ -94,7 +94,7 @@ class MusicInfoSprite extends FlxTypedSpriteGroup<FlxSprite>
             if (LevelSelectSubstate.songList.length <= 0)
                 return;
             final selectedIndex:Int = Std.int(FlxMath.bound(LevelSelectSubstate.currentlySelectedSong, 0, LevelSelectSubstate.songList.length - 1));
-            cape.loadGraphic('assets/images/menu/capes/${LevelSelectSubstate.songList[selectedIndex]}.png');
+            cape.loadGraphic('assets/images/menu/levelselect/capes/${LevelSelectSubstate.songList[selectedIndex]}.png');
         }
         cape.setGraphicSize(capeSize, capeSize);
         

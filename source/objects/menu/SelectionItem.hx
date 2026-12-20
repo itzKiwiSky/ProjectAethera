@@ -19,7 +19,7 @@ class SelectionItem extends FlxTypedSpriteGroup<FlxSprite>
     {
         super();
         
-        final boxAtlas:FlxAtlasFrames = FlxAtlasFrames.fromSparrow("assets/images/menu/box.png", "assets/images/menu/box.xml");
+        final boxAtlas:FlxAtlasFrames = FlxAtlasFrames.fromSparrow("assets/images/menu/mainmenu/box.png", "assets/images/menu/mainmenu/box.xml");
         
         bg = new FlxSprite();
         bg.frames = boxAtlas;
@@ -34,7 +34,7 @@ class SelectionItem extends FlxTypedSpriteGroup<FlxSprite>
         border.updateHitbox();
         
         icon = new FlxSprite();
-        icon.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/selection_icons.png", "assets/images/menu/selection_icons.xml");
+        icon.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/mainmenu/selection_icons.png", "assets/images/menu/mainmenu/selection_icons.xml");
         final names:Array<String> = [
             "achieviments",
             "editor",

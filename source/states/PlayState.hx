@@ -65,7 +65,7 @@ class PlayState extends MusicSyncedState
     
     static inline var CAMERA_SWAY_X:Float = 8;
     static inline var CAMERA_SWAY_Y:Float = 4;
-    static inline var SONG_START_DELAY:Float = 4;
+    static inline var SONG_START_DELAY:Float = 0.25;
     
     var cameraObject:FlxObject;
     

@@ -12,11 +12,12 @@ import flixel.FlxState;
 
 class SplashState extends FlxState
 {
+    var sequencer:Sequencer;
+    
     override function create()
     {
         super.create();
-        var sequencer = new Sequencer();
-        add(sequencer);
+        sequencer = new Sequencer();
         
         var bgSprite:FlxSprite = new FlxSprite();
         bgSprite.makeGraphic(1, 1, FlxColor.WHITE);
@@ -56,6 +57,12 @@ class SplashState extends FlxState
         sequencer.add(1.1, () -> FlxG.switchState(() -> new TitleState()));
         
         sequencer.start();
+    }
+    
+    override function update(elapsed:Float)
+    {
+        super.update(elapsed);
+        sequencer.update(elapsed);
     }
 }
 

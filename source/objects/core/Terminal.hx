@@ -36,6 +36,7 @@ enum abstract FillStyle(String) to String
     var SEMIGRID = "▓";
     var HALFGRID = "▒";
     var GRID = "░";
+    var EMPTY = " ";
 }
 
 typedef CursorState =

@@ -1,26 +1,24 @@
 package core;
 
-import flixel.FlxBasic;
-
 typedef Action = Void->Void;
 
 typedef ActionEntry =
 {
-    var time:Float; // espera, em segundos, depois da ação anterior
+    var time:Float;
     var action:Action;
 }
 
-class Sequencer extends FlxBasic
+class Sequencer
 {
     public var isRunning:Bool = false;
     
     var queue:Array<ActionEntry> = [];
     var time:Float = 0;
     
-    public function new()
-        super();
+    public inline function new()
+        clear();
         
-    public function add(time:Float, action:Action):Sequencer
+    public inline function add(time:Float, action:Action):Sequencer
     {
         queue.push({time: time, action: action});
         return this;
@@ -38,10 +36,8 @@ class Sequencer extends FlxBasic
         time = 0;
     }
     
-    override public function update(elapsed:Float):Void
+    public function update(elapsed:Float):Void
     {
-        super.update(elapsed);
-        
         if (!isRunning || queue.length == 0)
             return;
             
@@ -53,11 +49,5 @@ class Sequencer extends FlxBasic
             time -= entry.time;
             entry.action();
         }
-    }
-    
-    override public function destroy():Void
-    {
-        clear();
-        super.destroy();
     }
 }

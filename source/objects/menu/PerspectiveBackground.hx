@@ -67,7 +67,7 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
         gridBG.y = FlxG.height - botGrid.height;
         
         sun = new FlxSprite();
-        sun.loadGraphic("assets/images/menu/sun_colored.png");
+        sun.loadGraphic("assets/images/menu/charselect/sun_colored.png");
         sun.scale.set(0.72, 0.72);
         sun.updateHitbox();
         sun.screenCenter(X);
@@ -75,7 +75,7 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
         sun.scrollFactor.set(0.35, 0.35);
         add(sun);
         
-        mountains = new FlxBackdrop("assets/images/menu/mountains.png", X);
+        mountains = new FlxBackdrop("assets/images/menu/charselect/mountains.png", X);
         mountains.scale.set(0.25, 0.25);
         mountains.updateHitbox();
         mountains.screenCenter(X);
@@ -95,7 +95,7 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
         glowMountain.alpha = 0.5;
         add(glowMountain);
         
-        palmFrames = FlxAtlasFrames.fromSparrow("assets/images/menu/palm_trees.png", "assets/images/menu/palm_trees.xml");
+        palmFrames = FlxAtlasFrames.fromSparrow("assets/images/menu/charselect/palm_trees.png", "assets/images/menu/charselect/palm_trees.xml");
         treeLayerIndex = members.length;
         trees = new Array<PerspectiveGridSprite>();
     }

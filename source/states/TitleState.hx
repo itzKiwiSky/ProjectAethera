@@ -50,7 +50,7 @@ class TitleState extends MusicSyncedState
     override function create()
     {
         sun = new FlxSprite();
-        sun.loadGraphic("assets/images/menu/sun.png");
+        sun.loadGraphic("assets/images/menu/shared/sun.png");
         sun.updateHitbox();
         sun.screenCenter(X);
         sun.y = 96;
@@ -58,7 +58,7 @@ class TitleState extends MusicSyncedState
         add(sun);
         
         logo = new FlxSprite();
-        logo.loadGraphic("assets/images/menu/logo.png");
+        logo.loadGraphic("assets/images/menu/title/logo.png");
         logo.updateHitbox();
         logo.screenCenter(X);
         logo.y = 96;
@@ -66,7 +66,7 @@ class TitleState extends MusicSyncedState
         add(logo);
         
         grid = new FlxSprite();
-        grid.loadGraphic("assets/images/menu/grid.png");
+        grid.loadGraphic("assets/images/menu/title/grid.png");
         grid.updateHitbox();
         grid.screenCenter(X);
         grid.y = FlxG.height - grid.height;
@@ -74,7 +74,7 @@ class TitleState extends MusicSyncedState
         add(grid);
         
         pressText = new FlxSprite();
-        pressText.loadGraphic("assets/images/menu/title_text.png");
+        pressText.loadGraphic("assets/images/menu/title/title_text.png");
         pressText.updateHitbox();
         pressText.screenCenter(X);
         pressText.y = 400;
@@ -109,9 +109,8 @@ class TitleState extends MusicSyncedState
     
     override function update(elapsed:Float)
     {
-        if (FlxG.sound.music != null)
-            Conductor.songPosition = FlxG.sound.music.time;
-            
+        Global.syncConductorToMenuAudio();
+        
         if (!alreadyHitEnter && canSwing)
         {
             timer += elapsed;
