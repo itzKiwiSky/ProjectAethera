@@ -2,7 +2,7 @@ package states;
 
 import flixel.math.FlxPoint;
 import flixel.addons.display.shapes.FlxShapeLightning;
-import core.save.UserPreferences;
+import core.Global.GlobalMixer;
 import flixel.util.FlxTimer;
 import states.substates.PausedSubstate;
 import flixel.FlxObject;
@@ -270,8 +270,7 @@ class PlayState extends MusicSyncedState
         {
             if (playtestMusicAsset != null)
             {
-                music = FlxG.sound.load(playtestMusicAsset);
-                music.volume = UserPreferences.musicVolume;
+                music = GlobalMixer.music.load(playtestMusicAsset);
                 configureSongRange(level.meta.songStarting ?? 0, level.meta.songEnding ?? -1);
                 var startAt:Float = FlxMath.bound(playtestStartTime, songStartTime, songEndTime);
                 startSong(startAt);
@@ -285,8 +284,7 @@ class PlayState extends MusicSyncedState
         var sound:Sound = Paths.loadSong(ref, levelDir);
         if (sound != null)
         {
-            music = FlxG.sound.load(sound);
-            music.volume = UserPreferences.musicVolume;
+            music = GlobalMixer.music.load(sound);
             configureSongRange(level.meta.songStarting ?? 0, level.meta.songEnding ?? -1);
             startSong(songStartTime);
         }

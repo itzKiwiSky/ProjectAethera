@@ -8,6 +8,7 @@ import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxGradient;
 import core.save.UserPreferences;
 import core.Global;
+import core.Global.GlobalMixer;
 import flixel.FlxSprite;
 import flixel.util.FlxColor;
 import flixel.FlxG;
@@ -241,7 +242,7 @@ class CustomizationState extends FlxState
     function returnToMenu()
     {
         returning = true;
-        FlxG.sound.play("assets/sounds/sfx_back.ogg", UserPreferences.sfxVolume);
+        GlobalMixer.sfx.play("assets/sounds/sfx_back.ogg");
         FlxG.camera.fade(FlxColor.BLACK, 0.35, false, () -> FlxG.switchState(() -> new MainMenuState()));
     }
     

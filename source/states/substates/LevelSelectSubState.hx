@@ -7,7 +7,7 @@ import flixel.text.FlxText;
 import flixel.math.FlxMath;
 import states.PlayState;
 import core.Conductor;
-import core.save.UserPreferences;
+import core.Global.GlobalMixer;
 import flixel.sound.FlxSound;
 import objects.menu.SongListMenu;
 import core.level.Level;
@@ -93,14 +93,14 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         topBase.updateHitbox();
         topBase.y = -300;
         add(topBase);
-
+        
         songTitles = [];
         for (songName in songList)
             songTitles.push(getSongData(songName));
-
+            
         musInfo = new MusicInfoSprite(songList);
         add(musInfo);
-            
+        
         songListMenu = new SongListMenu(songTitles.map(n -> n.meta.title), songTitles, currentlySelectedSong);
         songListMenu.x = FlxG.width * 2;
         add(songListMenu);
@@ -156,7 +156,7 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         
         if (music == null)
         {
-            music = FlxG.sound.load('assets/embed/music/${songList[currentlySelectedSong]}.ogg');
+            music = GlobalMixer.music.load('assets/embed/music/${songList[currentlySelectedSong]}.ogg');
             music.looped = false;
             loadedSongIndex = currentlySelectedSong;
         }
@@ -174,7 +174,7 @@ class LevelSelectSubstate extends MusicSyncedSubstate
         music.stop();
         music.volume = 0;
         music.play(true, previewStartTime, previewEndTime);
-        music.fadeIn(PREVIEW_FADE_SECONDS, 0, UserPreferences.musicVolume);
+        music.fadeIn(PREVIEW_FADE_SECONDS, 0, 1);
         previewSwitching = false;
         previewLoopFading = false;
         Conductor.songPosition = previewStartTime;
@@ -261,7 +261,7 @@ class LevelSelectSubstate extends MusicSyncedSubstate
                     onComplete: (_) ->
                     {
                         Global.fadeInMenuAudio(1);
-                            
+                        
                         _parentState.persistentDraw = true;
                         _parentState.persistentUpdate = true;
                         
@@ -312,7 +312,7 @@ class LevelSelectSubstate extends MusicSyncedSubstate
             canSelect = false;
             cleanupPreview();
             
-            FlxG.sound.play("assets/sounds/sfx_back.ogg", UserPreferences.sfxVolume);
+            GlobalMixer.sfx.play("assets/sounds/sfx_back.ogg");
             
             closeTransition();
         }

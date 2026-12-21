@@ -1,6 +1,7 @@
 package objects.core;
 
 import flixel.graphics.FlxGraphic;
+import core.Global.GlobalMixer;
 import flixel.util.FlxSpriteUtil;
 import flixel.effects.particles.FlxEmitter;
 import flixel.input.gamepad.FlxGamepad;
@@ -153,7 +154,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
                 playerFadeSprite.visible = false;
                 playerSprite.visible = false;
                 dialHealth.visible = false;
-                FlxG.sound.play("assets/sounds/sfx_death.ogg");
+                GlobalMixer.sfx.play("assets/sounds/sfx_death.ogg");
                 if (FlxG.save.data.stats.deaths != null)
                     FlxG.save.data.stats.deaths++;
                 onKill();
@@ -193,7 +194,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         particleEmitter.setPosition(hitbox.x + hitbox.width * 0.5, hitbox.y + hitbox.height * 0.5);
         particleEmitter.start(true, 0, 12);
         
-        FlxG.sound.play('assets/sounds/sfx_hit${FlxG.random.int(1, 3)}.ogg');
+        GlobalMixer.sfx.play('assets/sounds/sfx_hit${FlxG.random.int(1, 3)}.ogg');
         
         if (FlxG.save.data.stats.hits != null)
             FlxG.save.data.stats.hits++;

@@ -1,6 +1,7 @@
 #if EDITOR_ALLOWED
 package states;
 
+import core.Global.GlobalMixer;
 import core.utils.Paths;
 import flash.events.KeyboardEvent;
 import ui.GameUINumericStepper;
@@ -495,7 +496,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         destroyMusic();
         musicAsset = sound;
-        music = FlxG.sound.load(sound);
+        music = GlobalMixer.music.load(sound);
     }
     
     function destroyMusic()
@@ -621,7 +622,7 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
         loadedMusicPath = session.loadedMusicPath;
         cursorMusicTime = session.cursorMusicTime;
         musicAsset = session.musicAsset;
-        music = musicAsset == null ? null : FlxG.sound.load(musicAsset);
+        music = musicAsset == null ? null : GlobalMixer.music.load(musicAsset);
         
         editContexts = session.editContexts;
         activeTimelineEvents = session.activeTimelineEvents;

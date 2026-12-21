@@ -15,6 +15,6 @@ class BoostrapState extends FlxState
     override function create()
     {
         SaveUtils.bind("nx_aethera", UserPreferences);
-        FlxG.switchState(() -> new CompositionState());
+        FlxG.switchState(() -> new SplashState());
     }
 }
