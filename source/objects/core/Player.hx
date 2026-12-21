@@ -36,6 +36,8 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     
     public var invencible:Bool = false;
     
+    public var canMove:Bool = false;
+    
     public var isKilled:Bool = false;
     
     public var playerSkin:Int = 0;
@@ -108,17 +110,6 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         if (hitbox.isTouching(DOWN) && FlxG.keys.anyPressed([UP, SPACE, Z, W]))
             hitbox.velocity.y = -440;
             
-        activeGamepad = FlxG.gamepads.lastActive;
-        var gamepadAxis:Float = 0;
-        if (activeGamepad != null)
-            gamepadAxis = -activeGamepad.getXAxis(LEFT_ANALOG_STICK);
-            
-        var movingRight:Int = FlxG.keys.anyPressed([D]) ? 1 : 0;
-        var movingLeft:Int = FlxG.keys.anyPressed([A]) ? 1 : 0;
-        var dir:Float = (movingRight - movingLeft) - gamepadAxis;
-        
-        hitbox.velocity.x = dir * playerSpeed;
-        
         playerSprite.setPosition(hitbox.x, hitbox.y);
         playerFadeSprite.setPosition(hitbox.x, hitbox.y);
         dialHealth.setPosition(hitbox.x, hitbox.y);
@@ -131,16 +122,29 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
             
         playerFadeSprite.alpha = FlxEase.linear(Math.max(0, cooldown) / hitCooldown);
         
-        // update graphic //
-        
-        if (!hitbox.isTouching(DOWN) && dir != 0)
-            playerSprite.angle += (dir * 360) * elapsed;
-        else
+        if (canMove)
         {
-            var angle:Float = Math.ffloor(playerSprite.angle % 360);
-            playerSprite.angle = 90 * Math.round(angle / 90);
+            activeGamepad = FlxG.gamepads.lastActive;
+            var gamepadAxis:Float = 0;
+            if (activeGamepad != null)
+                gamepadAxis = -activeGamepad.getXAxis(LEFT_ANALOG_STICK);
+                
+            var movingRight:Int = FlxG.keys.anyPressed([D]) ? 1 : 0;
+            var movingLeft:Int = FlxG.keys.anyPressed([A]) ? 1 : 0;
+            var dir:Float = (movingRight - movingLeft) - gamepadAxis;
+            
+            hitbox.velocity.x = dir * playerSpeed;
+            
+            if (!hitbox.isTouching(DOWN) && dir != 0)
+                playerSprite.angle += (dir * 360) * elapsed;
+            else
+            {
+                var angle:Float = Math.ffloor(playerSprite.angle % 360);
+                playerSprite.angle = 90 * Math.round(angle / 90);
+            }
         }
         
+        // update graphic //
         if (health <= 0 && !isKilled)
         {
             if (onKill != null)
@@ -150,6 +154,8 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
                 playerSprite.visible = false;
                 dialHealth.visible = false;
                 FlxG.sound.play("assets/sounds/sfx_death.ogg");
+                if (FlxG.save.data.stats.deaths != null)
+                    FlxG.save.data.stats.deaths++;
                 onKill();
             }
             isKilled = true;
@@ -189,6 +195,9 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         
         FlxG.sound.play('assets/sounds/sfx_hit${FlxG.random.int(1, 3)}.ogg');
         
+        if (FlxG.save.data.stats.hits != null)
+            FlxG.save.data.stats.hits++;
+            
         FlxG.camera.shake(0.1, 0.25);
         
         updateHealthDial();

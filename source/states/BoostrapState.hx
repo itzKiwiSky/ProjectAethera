@@ -1,5 +1,6 @@
 package states;
 
+import states.debug.CompositionState;
 import core.save.UserPreferences;
 import core.save.SaveUtils;
 import flixel.FlxG;
@@ -14,6 +15,6 @@ class BoostrapState extends FlxState
     override function create()
     {
         SaveUtils.bind("nx_aethera", UserPreferences);
-        FlxG.switchState(() -> new SplashState());
+        FlxG.switchState(() -> new CompositionState());
     }
 }
