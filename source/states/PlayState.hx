@@ -215,6 +215,11 @@ class PlayState extends MusicSyncedState
         
         onBeforeSongStart = () -> {};
         
+        onSongEnd = () ->
+        {
+            FlxTimer.wait(0.4, () -> {});
+        }
+        
         FlxG.camera.fade(FlxColor.BLACK, 1, true);
         
         super.create();
