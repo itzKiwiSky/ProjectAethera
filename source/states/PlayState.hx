@@ -50,6 +50,10 @@ class PlayState extends MusicSyncedState
     var songEndTime:Float = 0;
     var songStartPending:Bool = false;
     var songEndTransitionStarted:Bool = false;
+    var songEnded:Bool = false;
+    var songEndColorProgress:Float = 0;
+    var songEndBackgroundColor:FlxColor = FlxColor.WHITE;
+    var songEndPlatformColor:FlxColor = FlxColor.WHITE;
     var player:Player;
     var platformSprite:FlxSprite;
     var background:FlxSprite;
@@ -66,6 +70,7 @@ class PlayState extends MusicSyncedState
     static inline var CAMERA_SWAY_X:Float = 8;
     static inline var CAMERA_SWAY_Y:Float = 4;
     static inline var SONG_START_DELAY:Float = 0.25;
+    static inline var SONG_END_TRANSITION_DURATION:Float = 1;
     
     var cameraObject:FlxObject;
     
@@ -302,6 +307,8 @@ class PlayState extends MusicSyncedState
     {
         songStartPending = true;
         songEndTransitionStarted = false;
+        songEnded = false;
+        songEndColorProgress = 0;
         Conductor.songPosition = startAt;
         runtime.update(startAt);
         gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
@@ -341,12 +348,17 @@ class PlayState extends MusicSyncedState
                 if (!songStartPending && music.time >= songEndTime && !songEndTransitionStarted)
                 {
                     songEndTransitionStarted = true;
-                    music.fadeOut(1, 0, (t:FlxTween) ->
+                    songEndBackgroundColor = background.color;
+                    songEndPlatformColor = platformSprite.color;
+                    songEndColorProgress = 0;
+                    music.fadeOut(SONG_END_TRANSITION_DURATION, 0, (t:FlxTween) ->
                     {
                         if (music == null)
                             return;
                         music.pause();
                         music.time = songEndTime;
+                        songEnded = true;
+                        applySongEndColors();
                         if (onSongEnd != null)
                             onSongEnd();
                     });
@@ -364,6 +376,14 @@ class PlayState extends MusicSyncedState
             {
                 runtime.update(Conductor.songPosition);
                 gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
+                if (songEndTransitionStarted && !songEnded)
+                {
+                    songEndColorProgress = Math.min(1, songEndColorProgress + elapsed / SONG_END_TRANSITION_DURATION);
+                    background.color = FlxColor.interpolate(songEndBackgroundColor, FlxColor.BLACK, songEndColorProgress);
+                    platformSprite.color = FlxColor.interpolate(songEndPlatformColor, FlxColor.WHITE, songEndColorProgress);
+                }
+                else if (songEnded)
+                    applySongEndColors();
             }
         }
         
@@ -433,6 +453,12 @@ class PlayState extends MusicSyncedState
             player.updatePlayer(elapsed);
             
         resetLevel();
+    }
+
+    function applySongEndColors()
+    {
+        background.color = FlxColor.BLACK;
+        platformSprite.color = FlxColor.WHITE;
     }
     
     function updatePlaytestTimeControls(elapsed:Float)
