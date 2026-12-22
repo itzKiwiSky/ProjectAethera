@@ -1,5 +1,6 @@
 package states.debug;
 
+import objects.core.LevelStatsDisplay;
 import core.Sequencer;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
@@ -10,32 +11,18 @@ import flixel.FlxState;
 
 class DebugState extends FlxState
 {
-    var terminal:Terminal;
+    var stats:LevelStatsDisplay;
     
     override function create()
     {
+        stats = new LevelStatsDisplay();
+        add(stats);
+        
         super.create();
     }
     
     override function update(elapsed:Float)
     {
         super.update(elapsed);
-    }
-}
-
-class LevelEndingAnimatedSprite extends FlxTypedSpriteGroup<FlxSprite>
-{
-    var seq:Sequencer;
-    
-    public function new()
-    {
-        super();
-        seq = new Sequencer();
-    }
-    
-    override function update(elapsed:Float)
-    {
-        super.update(elapsed);
-        seq.update(elapsed);
     }
 }

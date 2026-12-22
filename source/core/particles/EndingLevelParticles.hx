@@ -46,7 +46,6 @@ class EndingLevelParticles extends FlxTypedGroup<FlxEmitter>
         frontGlowEmitter.acceleration.set(0, -190);
         frontGlowEmitter.angularVelocity.set(0, 70);
         frontGlowEmitter.blend = BlendMode.ADD;
-        
         add(frontGlowEmitter);
     }
     

@@ -45,16 +45,13 @@ class PausedSubstate extends FlxSubState
         add(elements);
         
         options = [
-            createElement("Resume", () ->
-            {
-                closeMenu();
-            }),
+            createElement("Resume", () -> closeMenu()),
             createElement("Restart level", callRestart),
             createElement("Back to level select", () -> returnToMenu(true)),
             createElement("Back to main menu", () -> returnToMenu(false)),
         ];
         
-        var startY:Float = 80;
+        var startY:Float = 110;
         var idx:Int = 0;
         var lastHeight:Int = 0;
         for (element in options)
@@ -128,10 +125,10 @@ class PausedSubstate extends FlxSubState
         var selectedText:FlxText = elements.members[selectedIndex];
         var targetY:Float = selectedText.y + (selectedText.height - selector.height) * 0.5;
         selector.y += (targetY - selector.y) * 0.06;
-
+        
         if (!canSelect)
             return;
-        
+            
         if (FlxG.keys.anyJustPressed([DOWN, S]))
             selectDown();
         if (FlxG.keys.anyJustPressed([UP, W]))
@@ -171,10 +168,9 @@ class PausedSubstate extends FlxSubState
     function returnToMenu(openLevelSelect:Bool):Void
     {
         canSelect = false;
-        subCamera.fade(FlxColor.BLACK, 0.4, false, () ->
-            FlxG.switchState(() -> new MainMenuState(openLevelSelect)));
+        subCamera.fade(FlxColor.BLACK, 0.4, false, () -> FlxG.switchState(() -> new MainMenuState(openLevelSelect)));
     }
-
+    
     inline function createElement(name:String, action:Void->Void):OptionElement
         return {
             title: name,
