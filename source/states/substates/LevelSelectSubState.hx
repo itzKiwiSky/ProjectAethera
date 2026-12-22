@@ -46,7 +46,7 @@ class LevelSelectSubstate extends MusicSyncedSubstate
     var isLeaving:Bool = false;
     
     private static var songTitles:Array<LevelData> = [];
-    private static var songList:Array<String> = ["turn_around", "life_is_game"];
+    private static var songList:Array<String> = ["turn_around", "life_is_game", "legacy"];
     
     var music:FlxSound;
     var loadedSongIndex:Int = -1;

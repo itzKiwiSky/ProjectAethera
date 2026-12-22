@@ -13,11 +13,15 @@ import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.math.FlxMath;
 import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
+import openfl.display.BitmapData;
+import openfl.geom.Point;
 
 class Player extends FlxTypedSpriteGroup<FlxSprite>
 {
     var playerSprite:FlxSprite;
     var playerFadeSprite:FlxSprite;
+    var playerFrame:FlxSprite;
+    var dialFrame:FlxSprite;
     
     public var hitbox:FlxSprite;
     
@@ -72,24 +76,31 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         particleEmitter.launchAngle.set(-180, 180);
         
         playerSprite = new FlxSprite();
-        playerSprite.loadGraphic('assets/images/skins/char_${UserPreferences.icon}.png');
-        playerSprite.setGraphicSize(hitbox.width, hitbox.height);
-        playerSprite.updateHitbox();
+        updateSkin();
         add(playerSprite);
         
+        playerFrame = new FlxSprite();
+        playerFrame.loadGraphic('assets/images/game/player_frame.png');
+
         // frames = maxHealth: o frame N mostra N/maxHealth do quadrado preenchido, o frame 0 é o cheio
-        dialHealth = new DamageDial(0, 0, Math.floor(playerSize / 2), FlxColor.BLACK, maxHealth, SQUARE, false, 0);
+        dialHealth = new DamageDial(0, 0, Math.floor(playerFrame.frameWidth / 2), FlxColor.BLACK, maxHealth, SQUARE, false, 0);
+        dialHealth.setGraphicSize(hitbox.width, hitbox.height);
+        dialHealth.updateHitbox();
         add(dialHealth);
-        updateHealthDial(); // vida cheia: o dial começa invisível
         
+        dialFrame = new FlxSprite();
+        dialFrame.makeGraphic(playerFrame.frameWidth, playerFrame.frameHeight, FlxColor.TRANSPARENT);
+        dialFrame.setGraphicSize(hitbox.width, hitbox.height);
+        dialFrame.updateHitbox();
+        add(dialFrame);
+        updateHealthDial(); // vida cheia: o dial começa invisível
+
         playerFadeSprite = new FlxSprite();
         playerFadeSprite.makeGraphic(1, 1, FlxColor.WHITE);
         playerFadeSprite.setGraphicSize(hitbox.width, hitbox.height);
         playerFadeSprite.updateHitbox();
         playerFadeSprite.alpha = 0;
         add(playerFadeSprite);
-        
-        updateSkin();
     }
     
     public function updateSkin()
@@ -101,8 +112,6 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     
     public function updatePlayer(elapsed:Float)
     {
-        // super.update(elapsed);
-        
         hitbox.velocity.x = 0;
         
         if (isKilled)
@@ -114,6 +123,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         playerSprite.setPosition(hitbox.x, hitbox.y);
         playerFadeSprite.setPosition(hitbox.x, hitbox.y);
         dialHealth.setPosition(hitbox.x, hitbox.y);
+        dialFrame.setPosition(hitbox.x, hitbox.y);
         
         if (cooldown > 0)
             cooldown -= elapsed;
@@ -154,6 +164,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
                 playerFadeSprite.visible = false;
                 playerSprite.visible = false;
                 dialHealth.visible = false;
+                dialFrame.visible = false;
                 GlobalMixer.sfx.play("assets/sounds/sfx_death.ogg");
                 if (FlxG.save.data.stats.deaths != null)
                     FlxG.save.data.stats.deaths++;
@@ -164,6 +175,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         
         playerFadeSprite.angle = playerSprite.angle;
         dialHealth.angle = playerSprite.angle;
+        dialFrame.angle = playerSprite.angle;
     }
     
     public function reboot()
@@ -206,7 +218,11 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     
     // o único lugar que mexe no dial; chame de novo se a vida mudar por outro caminho (cura, restart)
     inline function updateHealthDial()
+    {
         dialHealth.setDamage(maxHealth - health, maxHealth);
+        dialHealth.applyFrameMask(playerFrame, dialFrame);
+        dialFrame.visible = dialHealth.visible;
+    }
 }
 
 // dial de dano: preenche conforme a vida cai
@@ -218,6 +234,17 @@ private class DamageDial extends FlxPieDial
         var d:Int = Std.int(FlxMath.bound(damage, 0, max));
         visible = d > 0;
         animation.frameIndex = (d >= max) ? 0 : d;
+    }
+
+    public function applyFrameMask(source:FlxSprite, output:FlxSprite)
+    {
+        final maskBitmap:BitmapData = frame.paint();
+        final sourceBitmap:BitmapData = source.frame.paint();
+        final result:BitmapData = new BitmapData(sourceBitmap.width, sourceBitmap.height, true, FlxColor.TRANSPARENT);
+        result.copyPixels(sourceBitmap, sourceBitmap.rect, new Point(), maskBitmap, new Point(), true);
+        maskBitmap.dispose();
+        sourceBitmap.dispose();
+        output.pixels = result;
     }
     
     // o construtor da biblioteca faz amount = 1.0, que mandava o frame para fora do intervalo e gerava o aviso

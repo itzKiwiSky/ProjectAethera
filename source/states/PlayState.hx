@@ -119,6 +119,7 @@ class PlayState extends MusicSyncedState
         background.cameras = [gameCam];
         
         player = new Player();
+        player.canMove = true;
         setDefaultPlayerPosition();
         player.cameras = [gameCam];
         player.particleEmitter.cameras = [gameCam];

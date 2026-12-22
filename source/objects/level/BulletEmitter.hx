@@ -17,6 +17,7 @@ typedef BulletConfig =
     var interval:Float; // ms entre rajadas
     var speed:Float; // px por segundo
     var angle:Float; // ângulo inicial em graus (0 = direita)
+    var rotationSpeed:Float; // graus por segundo que a trajetória gira
     var spread:Float; // abertura total em graus (360 = círculo)
     var life:Float; // ms que cada bala dura
 }
@@ -72,6 +73,7 @@ class BulletEmitter extends LevelActor
             interval: ActorManager.num(e, "interval", 250),
             speed: ActorManager.num(e, "speed", 300),
             angle: ActorManager.num(e, "angle", 0),
+            rotationSpeed: ActorManager.num(e, "rotationSpeed", 0),
             spread: ActorManager.num(e, "spread", 360),
             life: ActorManager.num(e, "life", 3000)
         }), Obstacle, [
@@ -142,6 +144,13 @@ class BulletEmitter extends LevelActor
                 defaultValue: 0
             },
             {
+                key: "rotationSpeed",
+                label: "Spiral speed (deg/s)",
+                kind: Number,
+                step: 15,
+                defaultValue: 0
+            },
+            {
                 key: "spread",
                 label: "Spread",
                 kind: Number,
@@ -185,8 +194,9 @@ class BulletEmitter extends LevelActor
             if (!b.visible)
                 continue;
                 
-            var rad = angleOf(b.index) * Math.PI / 180;
-            var dist = cfg.speed * age / 1000;
+            var ageSeconds = age / 1000;
+            var rad = (angleOf(b.index) + cfg.rotationSpeed * ageSeconds) * Math.PI / 180;
+            var dist = cfg.speed * ageSeconds;
             b.setPosition(cx + Math.cos(rad) * dist - Bullet.SIZE * 0.5, cy + Math.sin(rad) * dist - Bullet.SIZE * 0.5);
         }
     }

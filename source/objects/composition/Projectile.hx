@@ -14,7 +14,7 @@ import flixel.util.FlxSpriteUtil;
 
 class Projectile extends LevelActor
 {
-    public static inline var DEFAULT_SIZE:Int = 64;
+    public static inline var DEFAULT_SIZE:Int = 24;
     
     public var startingX(default, set):Float;
     public var startingY(default, set):Float;
@@ -38,13 +38,9 @@ class Projectile extends LevelActor
         randomY = this.useRandomY = false;
         
         projectileSprite = new FlxSprite();
-        var key = "projectile_circle_" + DEFAULT_SIZE;
+        var key:String = "projectile_circle_" + DEFAULT_SIZE;
         if (!FlxG.bitmap.checkCache(key))
-        {
-            // projectileSprite.makeGraphic(DEFAULT_SIZE, DEFAULT_SIZE, FlxColor.TRANSPARENT, true, key);
-            // FlxSpriteUtil.drawCircle(projectileSprite, -1, -1, DEFAULT_SIZE * 0.5, FlxColor.WHITE);
             projectileSprite.loadGraphic("assets/images/game/block_spiky.png", false, 0, 0, true);
-        }
         else
             projectileSprite.loadGraphic(FlxG.bitmap.get(key));
         projectileSprite.setGraphicSize(DEFAULT_SIZE, DEFAULT_SIZE);
@@ -260,9 +256,9 @@ class Projectile extends LevelActor
             && projectileSprite.visible
             && Collision.circleSprite(projectileSprite.x + projectileSprite.width * 0.5, projectileSprite.y + projectileSprite.height * 0.5, projectileSprite.width * 0.5, target);
     }
-
+    
     override public function collisionShapes():Array<echo.Shape>
-        return phase == Active && projectileSprite.visible
-            ? [Collision.circleShape(projectileSprite.x + projectileSprite.width * 0.5, projectileSprite.y + projectileSprite.height * 0.5, projectileSprite.width * 0.5)]
-            : [];
+        return phase == Active && projectileSprite.visible ? [
+            Collision.circleShape(projectileSprite.x + projectileSprite.width * 0.5, projectileSprite.y + projectileSprite.height * 0.5, projectileSprite.width * 0.5)
+        ] : [];
 }
