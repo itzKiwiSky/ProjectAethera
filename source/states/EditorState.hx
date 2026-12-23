@@ -1919,6 +1919,8 @@ class EditorState extends MusicSyncedState implements EngineUIEvent
     {
         if (playtestSession == null)
             destroyMusic();
+        if (runtime != null)
+            runtime.clear();
         super.destroy();
     }
     

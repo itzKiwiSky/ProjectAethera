@@ -3,6 +3,7 @@ package objects.level;
 import core.managers.ActorManager;
 import core.LevelActor;
 import core.utils.Collision;
+import flixel.FlxG;
 import flixel.FlxBasic;
 import flixel.FlxSprite;
 import flixel.tweens.FlxEase;
@@ -16,6 +17,7 @@ class PulseBlock extends LevelActor
     var attackSpeed:Float = 0;
     
     static inline var BASE_SIZE:Int = 128;
+    static inline var BLOCK_GRAPHIC_KEY:String = "pulse_square_block";
     
     public function new(x:Float = 0, y:Float = 0, time:Float = 0, warningTime:Float = 1000, attackSpeed:Float = 500, duration:Float = 500, outroDuration:Float = 200)
     {
@@ -81,8 +83,13 @@ class PulseBlock extends LevelActor
     function makeBlock():FlxSprite
     {
         var s = new FlxSprite();
-        s.makeGraphic(BASE_SIZE, BASE_SIZE, FlxColor.TRANSPARENT, true);
-        FlxSpriteUtil.drawRoundRect(s, 0, 0, BASE_SIZE, BASE_SIZE, 16, 16, FlxColor.WHITE);
+        if (!FlxG.bitmap.checkCache(BLOCK_GRAPHIC_KEY))
+        {
+            s.makeGraphic(BASE_SIZE, BASE_SIZE, FlxColor.TRANSPARENT, true, BLOCK_GRAPHIC_KEY);
+            FlxSpriteUtil.drawRoundRect(s, 0, 0, BASE_SIZE, BASE_SIZE, 16, 16, FlxColor.WHITE);
+        }
+        else
+            s.loadGraphic(FlxG.bitmap.get(BLOCK_GRAPHIC_KEY));
         s.updateHitbox();
         return s;
     }

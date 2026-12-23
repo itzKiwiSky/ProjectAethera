@@ -1,5 +1,6 @@
 package editor;
 
+import flixel.FlxG;
 import core.managers.Timeline.TimelineEvent;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
@@ -69,11 +70,15 @@ class EditorTimelineEvent
         }
         return event.object.split("_").join(" ");
     }
-        
+    
     static function makeBar():FlxSprite
     {
         var s = new FlxSprite();
-        s.makeGraphic(1, 32, FlxColor.WHITE);
+        if (FlxG.bitmap.checkCache("timeline_event_bar"))
+            s.loadGraphic(FlxG.bitmap.get("timeline_event_bar"));
+        else
+            s.makeGraphic(1, 1, FlxColor.WHITE, false, "timeline_event_bar");
+        s.scale.y = 32;
         s.origin.set(0, 0); // estica para a direita a partir do x
         s.visible = false;
         return s;

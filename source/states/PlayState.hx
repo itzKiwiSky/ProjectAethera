@@ -544,6 +544,8 @@ class PlayState extends MusicSyncedState
     override public function destroy()
     {
         destroyMusic();
+        if (runtime != null)
+            runtime.clear();
         super.destroy();
     }
     
