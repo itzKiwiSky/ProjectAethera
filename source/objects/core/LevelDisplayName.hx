@@ -92,6 +92,17 @@ class LevelDisplayName extends FlxTypedSpriteGroup<FlxSprite>
     {
         animateTo(0, onFinish);
     }
+
+    public function resetAnimation()
+    {
+        if (tween != null)
+        {
+            tween.cancel();
+            tween = null;
+        }
+
+        apply(0);
+    }
     
     // anda do instante atual ate o destino, entao da pra inverter no meio
     function animateTo(target:Float, ?onFinish:Void->Void)

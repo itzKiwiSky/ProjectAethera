@@ -35,11 +35,25 @@ class PausedSubstate extends FlxSubState
     
     var canSelect:Bool = false;
     
+    var bgSprite:FlxSprite;
+    
     override function create()
     {
         subCamera = new FlxCamera();
         subCamera.bgColor = FlxColor.TRANSPARENT; // Optional semi-transparent background
         FlxG.cameras.add(subCamera, false);
+        
+        bgSprite = new FlxSprite();
+        if (FlxG.bitmap.checkCache("1x1px"))
+            bgSprite.loadGraphic(FlxG.bitmap.get("1x1px"));
+        else
+            bgSprite.makeGraphic(1, 1, FlxColor.WHITE, false, "1x1px");
+        bgSprite.setGraphicSize(FlxG.width, FlxG.height);
+        bgSprite.updateHitbox();
+        bgSprite.screenCenter();
+        bgSprite.color = FlxColor.BLACK;
+        bgSprite.alpha = 0;
+        add(bgSprite);
         
         elements = new FlxTypedGroup<FlxText>();
         add(elements);
@@ -93,6 +107,8 @@ class PausedSubstate extends FlxSubState
         FlxTween.tween(selector, {alpha: 1}, 0.65, {
             ease: FlxEase.sineIn
         });
+        
+        FlxTween.num(0, 0.5, 0.65, null, (n:Float) -> bgSprite.alpha = n);
     }
     
     function closeTransition()
@@ -108,11 +124,14 @@ class PausedSubstate extends FlxSubState
         FlxTween.tween(selector, {alpha: 0}, 0.4, {
             ease: FlxEase.sineIn
         });
+        
+        FlxTween.num(0.5, 0, 0.65, null, (n:Float) -> bgSprite.alpha = n);
     }
     
     function closeMenu()
     {
         canSelect = false;
+        FlxG.cameras.remove(subCamera, true);
         closeTransition();
     }
     

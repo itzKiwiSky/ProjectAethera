@@ -14,10 +14,10 @@ class LevelStatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
     
     var items:Array<String> = ["hits", "deaths", "rank"];
     
-    public var rank:Int = 0;
-    public var hits:Int = FlxG.random.int(0, 65382);
-    public var deaths:Int = 0;
-    public var onEnd:Null<Void->Void>;
+    public static var rank:Int = 0;
+    public static var hits:Int = 0;
+    public static var deaths:Int = 0;
+    public static var onEnd:Null<Void->Void>;
     
     final startX:Float = FlxG.width * 0.5;
     
@@ -79,7 +79,7 @@ class LevelStatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
             var statText:FlxText = new FlxText();
             statText.font = "assets/embed/fonts/hyperspace.otf";
             statText.size = fontSize;
-            statText.text = "000000";
+            statText.text = "x";
             statText.updateHitbox();
             statText.x = startX + 20;
             statText.y = startY + (statText.height + fontSize) * i;
@@ -90,25 +90,33 @@ class LevelStatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
             add(statText);
         }
         
-        updateItem();
+        // updateItem();
     }
     
+    public inline function play()
+        updateItem();
+        
     override function update(elapsed:Float)
     {
         super.update(elapsed);
         
         if (!canPressEnter)
             return;
-
+            
         if (FlxG.keys.justPressed.ENTER)
         {
             canPressEnter = false;
-            currentIdx++;
-
-            if (currentIdx < items.length)
+            if (currentIdx < items.length - 1)
+            {
+                currentIdx++;
                 updateItem();
+            }
             else
+            {
                 currentIdx = items.length;
+                if (onEnd != null)
+                    onEnd();
+            }
         }
     }
     
@@ -133,14 +141,14 @@ class LevelStatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
                                 FlxTween.num(0, hits, 1, {
                                     onComplete: (_) -> canPressEnter = true
                                 }, (n:Float) ->
-                                {
-                                    statsTexts[currentIdx].text = Std.string(Std.int(n));
-                                });
+                                    {
+                                        statsTexts[currentIdx].text = Std.string(Std.int(n));
+                                    });
                             }
                         }, (n:Float) -> statsTexts[currentIdx].alpha = n);
                     }
                 });
-
+                
             case 1:
                 FlxTween.tween(texts[currentIdx], {alpha: 1, x: startX - 200}, 0.5, {
                     ease: FlxEase.backOut,
@@ -152,14 +160,14 @@ class LevelStatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
                                 FlxTween.num(0, deaths, 1, {
                                     onComplete: (_) -> canPressEnter = true
                                 }, (n:Float) ->
-                                {
-                                    statsTexts[currentIdx].text = Std.string(Std.int(n));
-                                });
+                                    {
+                                        statsTexts[currentIdx].text = Std.string(Std.int(n)) + "x";
+                                    });
                             }
                         }, (n:Float) -> statsTexts[currentIdx].alpha = n);
                     }
                 });
-
+                
             case 2:
                 FlxTween.tween(texts[currentIdx], {alpha: 1, x: startX - 200}, 0.5, {
                     ease: FlxEase.backOut,
@@ -171,14 +179,12 @@ class LevelStatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
                                 FlxTween.num(0, rank, 1, {
                                     onComplete: (_) ->
                                     {
-                                        canPressEnter = false;
-                                        if (onEnd != null)
-                                            onEnd();
+                                        canPressEnter = true;
                                     }
                                 }, (n:Float) ->
-                                {
-                                    statsTexts[currentIdx].text = Std.string(Std.int(n));
-                                });
+                                    {
+                                        statsTexts[currentIdx].text = Std.string(Std.int(n)) + "x";
+                                    });
                             }
                         }, (n:Float) -> statsTexts[currentIdx].alpha = n);
                     }

@@ -1,5 +1,8 @@
 package states;
 
+import core.Global;
+import core.save.UserPreferences;
+import core.particles.EndingLevelParticles;
 import objects.core.LevelDisplayName;
 import objects.core.LevelStatsDisplay;
 import core.Global.GlobalMixer;
@@ -67,6 +70,8 @@ class PlayState extends MusicSyncedState
     
     var levelStatsDisplay:LevelStatsDisplay;
     var levelNameDisplay:LevelDisplayName;
+    var levelNameCloseTimer:FlxTimer;
+    var particleEnd:EndingLevelParticles;
     
     @:access(PausedSubstate)
     var isPaused:Bool = false;
@@ -229,20 +234,54 @@ class PlayState extends MusicSyncedState
         levelNameDisplay.setPosition(20, 60);
         add(levelNameDisplay);
         
+        levelStatsDisplay = new LevelStatsDisplay();
+        levelStatsDisplay.visible = false;
+        levelStatsDisplay.y += 200;
+        add(levelStatsDisplay);
+        
+        particleEnd = new EndingLevelParticles(0, FlxG.height);
+        add(particleEnd);
+        
         onSongStart = () ->
         {
             if (!shownLevelName)
             {
                 if (!levelNameDisplay.alive)
                     levelNameDisplay.revive();
-                levelNameDisplay.play(() -> FlxTimer.wait(2, () -> levelNameDisplay.close(() -> levelNameDisplay.kill())));
+                levelNameDisplay.play(() -> levelNameCloseTimer = FlxTimer.wait(2, () -> levelNameDisplay.close(() -> levelNameDisplay.kill())));
+                
                 shownLevelName = true;
             }
         };
         
         onSongEnd = () ->
         {
-            FlxTimer.wait(0.4, () -> {});
+            LevelStatsDisplay.deaths = FlxG.save.data.stats.deaths;
+            LevelStatsDisplay.hits = FlxG.save.data.stats.hits;
+            
+            FlxTimer.wait(0.75, () ->
+            {
+                // FlxTween.num(0, 1, 0.4, null, (n:Float) -> particleEnd.setAlpha(n));
+                // levelStatsDisplay.visible = true;
+                // FlxTween.tween(levelStatsDisplay, {y: -80}, 0.5, {ease: FlxEase.backOut, onComplete: (_) -> levelStatsDisplay.play()});
+                // particleEnd.play();
+                // GlobalMixer.sfx.play("assets/sounds/sfx_complete.ogg");
+                
+                setDefaultPlayerPosition();
+                player.canMove = false;
+                
+                animateExit();
+            });
+            
+            FlxG.save.flush();
+            
+            trace("Level Ended");
+            
+            FlxTween.color(platformSprite, 0.4, platformSprite.color, FlxColor.WHITE);
+            FlxTween.color(background, 0.4, background.color, FlxColor.BLACK);
+            gameCam.targetOffset.set(0, 0);
+            FlxTween.num(gameCam.angle, 0, 0.4, null, (n:Float) -> gameCam.angle = n);
+            FlxTween.num(gameCam.zoom, 1, 0.4, null, (n:Float) -> gameCam.zoom = n);
         }
         
         FlxG.camera.fade(FlxColor.BLACK, 1, true);
@@ -250,9 +289,48 @@ class PlayState extends MusicSyncedState
         super.create();
     }
     
+    function animateExit()
+    {
+        player.canMove = false;
+        
+        final startY:Float = player.y;
+        final startAngle:Float = player.angle;
+        final destino:Float = -48; // logo acima da tela
+        var playingSFX:Bool = false;
+        
+        var bgSprite:FlxSprite = new FlxSprite();
+        if (FlxG.bitmap.checkCache("1x1px"))
+            bgSprite.loadGraphic(FlxG.bitmap.get("1x1px"));
+        else
+            bgSprite.makeGraphic(1, 1, FlxColor.WHITE, false, "1x1px");
+        bgSprite.setGraphicSize(FlxG.width, FlxG.height);
+        bgSprite.updateHitbox();
+        bgSprite.screenCenter();
+        bgSprite.color = FlxColor.WHITE;
+        bgSprite.alpha = 0;
+        add(bgSprite);
+        
+        FlxTween.num(0, 1, 2, {
+            ease: FlxEase.expoIn,
+            onComplete: (_) -> FlxG.switchState(() -> new LevelEndState()),
+        }, (v:Float) ->
+            {
+                player.y = startY + (destino - startY) * v;
+                player.angle = startAngle + (destino - player.y) * v;
+                player.hitbox.setPosition(player.x, player.y);
+                bgSprite.alpha = v;
+                GlobalMixer.sfx.volume = UserPreferences.sfxVolume;
+                if (!playingSFX)
+                {
+                    GlobalMixer.sfx.play("assets/sounds/sfx_suspense_end.ogg", true);
+                    playingSFX = true;
+                }
+            });
+    }
+    
     inline function setDefaultPlayerPosition()
     {
-        player.screenCenter();
+        player.screenCenter(X);
         player.y = platformSprite.y - player.hitbox.height;
         player.hitbox.setPosition(player.x, player.y);
     }
@@ -330,6 +408,7 @@ class PlayState extends MusicSyncedState
         songStartPending = true;
         songEndTransitionStarted = false;
         songEnded = false;
+        runtime.active.active = true;
         songEndColorProgress = 0;
         Conductor.songPosition = startAt;
         runtime.update(startAt);
@@ -367,6 +446,8 @@ class PlayState extends MusicSyncedState
         {
             if (music != null)
             {
+                music.volume = UserPreferences.musicVolume;
+                
                 if (!songStartPending && music.time >= songEndTime && !songEndTransitionStarted)
                 {
                     songEndTransitionStarted = true;
@@ -380,21 +461,19 @@ class PlayState extends MusicSyncedState
                         music.pause();
                         music.time = songEndTime;
                         songEnded = true;
+                        runtime.active.active = false;
                         applySongEndColors();
                         if (onSongEnd != null)
                             onSongEnd();
                     });
                 }
-                if (!songStartPending)
+                if (!songStartPending && !songEnded)
                     Conductor.songPosition = music.time;
-                    
-                FlxG.watch.add(music, "time", "music time");
-                FlxG.watch.add(player.hitbox, "y", "player y");
             }
             else if (!playtestMode)
                 Conductor.songPosition = music.time;
                 
-            if (!songStartPending)
+            if (!songStartPending && !songEnded)
             {
                 runtime.update(Conductor.songPosition);
                 gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
@@ -425,7 +504,7 @@ class PlayState extends MusicSyncedState
             player.damage();
             
         #if debug
-        if (FlxG.keys.justPressed.END)
+        if (FlxG.keys.justPressed.END || FlxG.keys.justPressed.ONE)
         {
             if (music != null)
                 music.time = music.length;
@@ -516,6 +595,16 @@ class PlayState extends MusicSyncedState
             {
                 music.time = songStartTime;
                 music.pitch = 1;
+                gameCam.zoom = 1;
+                gameCam.angle = 0;
+                gameCam.targetOffset.set(0, 0);
+                if (levelNameCloseTimer != null)
+                {
+                    levelNameCloseTimer.cancel();
+                    levelNameCloseTimer = null;
+                }
+                levelNameDisplay.resetAnimation();
+                shownLevelName = false;
                 startSong(songStartTime);
             }
             Conductor.recalculateTimings();

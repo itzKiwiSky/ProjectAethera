@@ -1,5 +1,6 @@
 package core.particles;
 
+import flixel.FlxSprite;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.FlxG;
 import flixel.graphics.FlxGraphic;
@@ -49,9 +50,15 @@ class EndingLevelParticles extends FlxTypedGroup<FlxEmitter>
         add(frontGlowEmitter);
     }
     
-    public function play():Void
+    public inline function play():Void
     {
         backGlowEmitter.start(false, 0.02, 0);
         frontGlowEmitter.start(false, 0.048, 0);
+    }
+    
+    public inline function setAlpha(alpha:Float = 1)
+    {
+        for (emitter in [frontGlowEmitter, backGlowEmitter])
+            emitter.forEachAlive((spr:FlxSprite) -> spr.alpha = alpha);
     }
 }
