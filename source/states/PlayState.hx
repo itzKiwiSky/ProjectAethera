@@ -1,7 +1,7 @@
 package states;
 
-import flixel.math.FlxPoint;
-import flixel.addons.display.shapes.FlxShapeLightning;
+import objects.core.LevelDisplayName;
+import objects.core.LevelStatsDisplay;
 import core.Global.GlobalMixer;
 import flixel.util.FlxTimer;
 import states.substates.PausedSubstate;
@@ -63,6 +63,10 @@ class PlayState extends MusicSyncedState
     var returnButton:GameUIButton;
     var objectEditorButton:GameUIButton;
     var cameraMotionTime:Float = 0;
+    var shownLevelName:Bool = false;
+    
+    var levelStatsDisplay:LevelStatsDisplay;
+    var levelNameDisplay:LevelDisplayName;
     
     @:access(PausedSubstate)
     var isPaused:Bool = false;
@@ -84,6 +88,7 @@ class PlayState extends MusicSyncedState
         this.playtestStartTime = playtestStartTime;
         this.levelPath = levelPath == null ? "" : levelPath;
         playtestMode = playtestData != null;
+        this.shownLevelName = false;
     }
     
     override public function create()
@@ -217,9 +222,23 @@ class PlayState extends MusicSyncedState
             });
         }
         
-        reloadLevelData();
+        final loadedLevel:LevelData = reloadLevelData();
         
-        onBeforeSongStart = () -> {};
+        levelNameDisplay = new LevelDisplayName(loadedLevel.meta.title, loadedLevel.meta.artist);
+        levelNameDisplay.cameras = [hudCam];
+        levelNameDisplay.setPosition(20, 60);
+        add(levelNameDisplay);
+        
+        onSongStart = () ->
+        {
+            if (!shownLevelName)
+            {
+                if (!levelNameDisplay.alive)
+                    levelNameDisplay.revive();
+                levelNameDisplay.play(() -> FlxTimer.wait(2, () -> levelNameDisplay.close(() -> levelNameDisplay.kill())));
+                shownLevelName = true;
+            }
+        };
         
         onSongEnd = () ->
         {
@@ -246,7 +265,7 @@ class PlayState extends MusicSyncedState
         background.screenCenter();
     }
     
-    function reloadLevelData()
+    function reloadLevelData():LevelData
     {
         var levelDir:String = levelPath == "" ? "" : Path.directory(levelPath);
         var level:LevelData;
@@ -283,7 +302,7 @@ class PlayState extends MusicSyncedState
             }
             else
                 Conductor.songPosition = playtestStartTime;
-            return;
+            return level;
         }
         
         var ref:String = Paths.songRef(level.meta.songFilename);
@@ -296,6 +315,8 @@ class PlayState extends MusicSyncedState
         }
         else if (level.meta.songFilename != null && level.meta.songFilename != "")
             trace('Level audio not found: ref="$ref", searched "${Paths.resolve(ref, levelDir)}".');
+            
+        return level;
     }
     
     function configureSongRange(configuredStart:Float, configuredEnd:Float)
@@ -455,7 +476,7 @@ class PlayState extends MusicSyncedState
             
         resetLevel();
     }
-
+    
     function applySongEndColors()
     {
         background.color = FlxColor.BLACK;
