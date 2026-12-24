@@ -401,6 +401,7 @@ class PlayState extends MusicSyncedState
     {
         songStartTime = FlxMath.bound(configuredStart, 0, music.length);
         songEndTime = configuredEnd < 0 ? music.length : FlxMath.bound(configuredEnd, songStartTime, music.length);
+        music.onComplete = () -> finishSong();
     }
     
     function startSong(startAt:Float)
@@ -422,10 +423,35 @@ class PlayState extends MusicSyncedState
                 
             songStartPending = false;
             Conductor.songPosition = startAt;
-            music.play(true, startAt);
+            music.play(true, startAt, songEndTime);
             if (onSongStart != null)
                 onSongStart();
         });
+    }
+
+    function finishSong(?tween:FlxTween):Void
+    {
+        if (songEnded)
+            return;
+
+        songEndTransitionStarted = true;
+        songEnded = true;
+        songStartPending = false;
+        runtime.active.active = false;
+        Conductor.songPosition = songEndTime;
+
+        if (music != null)
+        {
+            if (music.fadeTween != null)
+                music.fadeTween.cancel();
+            if (music.playing)
+                music.pause();
+            music.time = songEndTime;
+        }
+
+        applySongEndColors();
+        if (onSongEnd != null)
+            onSongEnd();
     }
     
     override public function update(elapsed:Float)
@@ -446,26 +472,17 @@ class PlayState extends MusicSyncedState
         {
             if (music != null)
             {
-                music.volume = UserPreferences.musicVolume;
+                if (!songEndTransitionStarted)
+                    music.volume = UserPreferences.musicVolume;
                 
-                if (!songStartPending && music.time >= songEndTime && !songEndTransitionStarted)
+                final fadeStartTime:Float = Math.max(songStartTime, songEndTime - SONG_END_TRANSITION_DURATION);
+                if (!songStartPending && music.time >= fadeStartTime && !songEndTransitionStarted)
                 {
                     songEndTransitionStarted = true;
                     songEndBackgroundColor = background.color;
                     songEndPlatformColor = platformSprite.color;
                     songEndColorProgress = 0;
-                    music.fadeOut(SONG_END_TRANSITION_DURATION, 0, (t:FlxTween) ->
-                    {
-                        if (music == null)
-                            return;
-                        music.pause();
-                        music.time = songEndTime;
-                        songEnded = true;
-                        runtime.active.active = false;
-                        applySongEndColors();
-                        if (onSongEnd != null)
-                            onSongEnd();
-                    });
+                    music.fadeOut(SONG_END_TRANSITION_DURATION, 0, finishSong);
                 }
                 if (!songStartPending && !songEnded)
                     Conductor.songPosition = music.time;
@@ -506,8 +523,7 @@ class PlayState extends MusicSyncedState
         #if debug
         if (FlxG.keys.justPressed.END || FlxG.keys.justPressed.ONE)
         {
-            if (music != null)
-                music.time = music.length;
+            finishSong();
         }
         
         if (FlxG.keys.justPressed.Q)
