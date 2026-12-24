@@ -288,9 +288,9 @@ class MainMenuState extends FlxState
             if (FlxG.keys.justPressed.ENTER)
                 if (!items[Math.floor(scrollTarget)].isLocked)
                 {
+                    canPressButtons = false;
                     elements.members[Std.int(scrollTarget)].flash(() ->
                     {
-                        canPressButtons = false;
                         items[Math.floor(scrollTarget)].onClick();
                     });
                 }
