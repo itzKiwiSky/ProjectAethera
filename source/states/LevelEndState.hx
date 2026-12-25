@@ -124,7 +124,7 @@ class LevelEndState extends MusicSyncedState
             particleEnd.play();
         });
         
-        FlxG.camera.fade(FlxColor.WHITE, 0.5, true);
+        FlxG.camera.fade(FlxColor.WHITE, 0.5, false);
         
         gameCam.follow(cameraObject, LOCKON, 1);
     }
@@ -146,15 +146,15 @@ class LevelEndState extends MusicSyncedState
         
         cameraObject.y = FlxMath.lerp(cameraObject.y, cameraObject.screenCenter().y, 0.067);
         
-        if (shakeCape.time > 0)
-        {
-            shakeCape.time -= elapsed;
-            var decay = Math.max(shakeCape.time / shakeCape.duration, 0); // 1 -> 0
-            levelStatsDisplay.angle = shakeCape.baseAngle + FlxG.random.float(-1, 1) * shakeCape.intensity * decay;
-        }
-        else
-            levelStatsDisplay.angle = shakeCape.baseAngle;
-            
+        /*if (shakeCape.time > 0)
+            {
+                shakeCape.time -= elapsed;
+                var decay = Math.max(shakeCape.time / shakeCape.duration, 0); // 1 -> 0
+                levelStatsDisplay.angle = shakeCape.baseAngle + FlxG.random.float(-1, 1) * shakeCape.intensity * decay;
+            }
+            else
+                levelStatsDisplay.angle = shakeCape.baseAngle; */
+        
         FlxG.watch.add(this, "hitCount", "Beats");
     }
     
@@ -165,13 +165,11 @@ class LevelEndState extends MusicSyncedState
         if (hitCount == 15)
             showStatsDisplay();
             
-        if (hitCount >= 32)
+        if (hitCount >= 31)
         {
             shakeAngle(0.3, hitCount >= 47 ? 6 : 2);
             if (hitCount >= 47)
-            {
                 cameraObject.y += 10;
-            }
         }
     }
     

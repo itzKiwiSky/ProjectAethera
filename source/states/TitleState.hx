@@ -49,6 +49,7 @@ class TitleState extends MusicSyncedState
     
     override function create()
     {
+        persistentUpdate = true;
         sun = new FlxSprite();
         sun.loadGraphic("assets/images/menu/shared/sun.png");
         sun.updateHitbox();

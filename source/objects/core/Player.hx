@@ -51,6 +51,9 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     
     var activeGamepad:FlxGamepad;
     
+    public var sessionDeaths:Int = 0;
+    public var sessionHits:Int = 0;
+    
     public function new()
     {
         super();
@@ -81,7 +84,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         
         playerFrame = new FlxSprite();
         playerFrame.loadGraphic('assets/images/game/player_frame.png');
-
+        
         // frames = maxHealth: o frame N mostra N/maxHealth do quadrado preenchido, o frame 0 é o cheio
         dialHealth = new DamageDial(0, 0, Math.floor(playerFrame.frameWidth / 2), FlxColor.BLACK, maxHealth, SQUARE, false, 0);
         dialHealth.setGraphicSize(hitbox.width, hitbox.height);
@@ -94,7 +97,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         dialFrame.updateHitbox();
         add(dialFrame);
         updateHealthDial(); // vida cheia: o dial começa invisível
-
+        
         playerFadeSprite = new FlxSprite();
         playerFadeSprite.makeGraphic(1, 1, FlxColor.WHITE);
         playerFadeSprite.setGraphicSize(hitbox.width, hitbox.height);
@@ -166,6 +169,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
                 dialHealth.visible = false;
                 dialFrame.visible = false;
                 GlobalMixer.sfx.play("assets/sounds/sfx_death.ogg");
+                sessionDeaths++;
                 if (FlxG.save.data.stats.deaths != null)
                     FlxG.save.data.stats.deaths++;
                 onKill();
@@ -208,12 +212,19 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         
         GlobalMixer.sfx.play('assets/sounds/sfx_hit${FlxG.random.int(1, 3)}.ogg');
         
+        sessionHits++;
         if (FlxG.save.data.stats.hits != null)
             FlxG.save.data.stats.hits++;
             
         FlxG.camera.shake(0.1, 0.25);
         
         updateHealthDial();
+    }
+    
+    public function resetStats()
+    {
+        sessionDeaths = 0;
+        sessionHits = 0;
     }
     
     // o único lugar que mexe no dial; chame de novo se a vida mudar por outro caminho (cura, restart)
@@ -235,7 +246,7 @@ private class DamageDial extends FlxPieDial
         visible = d > 0;
         animation.frameIndex = (d >= max) ? 0 : d;
     }
-
+    
     public function applyFrameMask(source:FlxSprite, output:FlxSprite)
     {
         final maskBitmap:BitmapData = frame.paint();

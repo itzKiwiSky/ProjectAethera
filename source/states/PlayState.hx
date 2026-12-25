@@ -130,6 +130,7 @@ class PlayState extends MusicSyncedState
         
         player = new Player();
         player.canMove = true;
+        player.resetStats();
         setDefaultPlayerPosition();
         player.cameras = [gameCam];
         player.particleEmitter.cameras = [gameCam];
@@ -256,8 +257,11 @@ class PlayState extends MusicSyncedState
         
         onSongEnd = () ->
         {
-            LevelStatsDisplay.deaths = FlxG.save.data.stats.deaths;
-            LevelStatsDisplay.hits = FlxG.save.data.stats.hits;
+            LevelStatsDisplay.deaths = player.sessionDeaths;
+            LevelStatsDisplay.hits = player.sessionHits;
+            
+            FlxG.save.data.stats.deaths += player.sessionDeaths;
+            FlxG.save.data.stats.hits += player.sessionHits;
             
             FlxTimer.wait(0.75, () ->
             {
@@ -428,18 +432,18 @@ class PlayState extends MusicSyncedState
                 onSongStart();
         });
     }
-
+    
     function finishSong(?tween:FlxTween):Void
     {
         if (songEnded)
             return;
-
+            
         songEndTransitionStarted = true;
         songEnded = true;
         songStartPending = false;
         runtime.active.active = false;
         Conductor.songPosition = songEndTime;
-
+        
         if (music != null)
         {
             if (music.fadeTween != null)
@@ -448,7 +452,7 @@ class PlayState extends MusicSyncedState
                 music.pause();
             music.time = songEndTime;
         }
-
+        
         applySongEndColors();
         if (onSongEnd != null)
             onSongEnd();
@@ -474,7 +478,7 @@ class PlayState extends MusicSyncedState
             {
                 if (!songEndTransitionStarted)
                     music.volume = UserPreferences.musicVolume;
-                
+                    
                 final fadeStartTime:Float = Math.max(songStartTime, songEndTime - SONG_END_TRANSITION_DURATION);
                 if (!songStartPending && music.time >= fadeStartTime && !songEndTransitionStarted)
                 {

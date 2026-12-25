@@ -71,6 +71,7 @@ class MainMenuState extends FlxState
     
     override function create()
     {
+        persistentUpdate = true;
         camObj = new FlxObject();
         camObj.screenCenter();
         camObj.y = -FlxG.height * 2;
