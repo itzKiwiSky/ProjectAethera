@@ -8,8 +8,6 @@ import flixel.util.FlxTimer;
 import core.Conductor;
 import flixel.sound.FlxSound;
 import flixel.system.FlxAssets.FlxSoundAsset;
-import core.save.UserPreferences;
-import core.Global;
 import core.Global.GlobalMixer;
 import objects.core.LevelStatsDisplay;
 import core.particles.EndingLevelParticles;
@@ -93,7 +91,6 @@ class LevelEndState extends MusicSyncedState
         add(particleEnd);
         
         music = GlobalMixer.music.load("assets/embed/music/80s_tilt.ogg");
-        GlobalMixer.music.volume = UserPreferences.musicVolume;
         
         Conductor.changeBPM(128);
         

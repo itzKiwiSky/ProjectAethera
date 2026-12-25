@@ -1,6 +1,8 @@
 package core;
 
+import flixel.FlxG;
 import core.Global.GlobalMixer;
+import core.save.UserPreferences;
 import flixel.sound.FlxSound;
 
 class GlobalMixer
@@ -8,6 +10,26 @@ class GlobalMixer
     public static final master:SoundGroup = new SoundGroup("Master");
     public static final music:SoundGroup = master.createChild("Music");
     public static final sfx:SoundGroup = master.createChild("SFX");
+    
+    public static function init():Void
+    {
+        // o único master é o nosso
+        FlxG.sound.volume = 1;
+        FlxG.sound.muted = false;
+        
+        // som tocado sem grupo cai na árvore
+        FlxG.sound.defaultMusicGroup = music.flixelGroup;
+        FlxG.sound.defaultSoundGroup = sfx.flixelGroup;
+        
+        applyPreferences();
+    }
+    
+    public static function applyPreferences():Void
+    {
+        master.volume = UserPreferences.masterVolume;
+        music.volume = UserPreferences.musicVolume;
+        sfx.volume = UserPreferences.sfxVolume;
+    }
 }
 
 class Global

@@ -1,6 +1,5 @@
 package states;
 
-import core.save.UserPreferences;
 import flixel.input.gamepad.FlxGamepad;
 import flixel.math.FlxMath;
 import core.Global;
@@ -172,7 +171,6 @@ class MainMenuState extends FlxState
         add(sun);
         
         Global.playDefaultMenuSong();
-        Global.globalMusic.volume = UserPreferences.musicVolume;
         
         elements = new FlxTypedGroup<SelectionItem>();
         add(elements);

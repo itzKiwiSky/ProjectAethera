@@ -1,5 +1,6 @@
 package;
 
+import core.Global.GlobalMixer;
 import flixel.FlxSprite;
 #if !html5
 import backend.FPSCounter;
@@ -35,9 +36,16 @@ class Main extends Sprite
         addChild(game);
         
         FlxG.autoPause = false;
-        FlxG.sound.muteKeys = null;
+        FlxG.sound.volume = 1;
+        FlxG.sound.muted = false;
+        FlxG.sound.soundTrayEnabled = false;
+        #if FLX_KEYBOARD
         FlxG.sound.volumeUpKeys = null;
         FlxG.sound.volumeDownKeys = null;
+        FlxG.sound.muteKeys = null;
+        #end
+        
+        GlobalMixer.init();
         
         FlxSprite.defaultAntialiasing = true;
         

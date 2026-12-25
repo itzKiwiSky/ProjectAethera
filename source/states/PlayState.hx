@@ -1,7 +1,5 @@
 package states;
 
-import core.Global;
-import core.save.UserPreferences;
 import core.particles.EndingLevelParticles;
 import objects.core.LevelDisplayName;
 import objects.core.LevelStatsDisplay;
@@ -323,10 +321,9 @@ class PlayState extends MusicSyncedState
                 player.angle = startAngle + (destino - player.y) * v;
                 player.hitbox.setPosition(player.x, player.y);
                 bgSprite.alpha = v;
-                GlobalMixer.sfx.volume = UserPreferences.sfxVolume;
                 if (!playingSFX)
                 {
-                    GlobalMixer.sfx.play("assets/sounds/sfx_suspense_end.ogg", true);
+                    GlobalMixer.sfx.play("assets/sounds/sfx_suspense_end.ogg", 1, true);
                     playingSFX = true;
                 }
             });
@@ -476,9 +473,6 @@ class PlayState extends MusicSyncedState
         {
             if (music != null)
             {
-                if (!songEndTransitionStarted)
-                    music.volume = UserPreferences.musicVolume;
-                    
                 final fadeStartTime:Float = Math.max(songStartTime, songEndTime - SONG_END_TRANSITION_DURATION);
                 if (!songStartPending && music.time >= fadeStartTime && !songEndTransitionStarted)
                 {
