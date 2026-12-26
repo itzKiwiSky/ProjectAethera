@@ -17,6 +17,6 @@ class BoostrapState extends FlxState
     {
         SaveUtils.bind("nx_aethera", UserPreferences);
         GlobalMixer.applyPreferences();
-        FlxG.switchState(() -> new SplashState());
+        FlxG.switchState(() -> new LevelEndState(10, 10, 10));
     }
 }

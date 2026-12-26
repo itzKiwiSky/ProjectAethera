@@ -255,9 +255,6 @@ class PlayState extends MusicSyncedState
         
         onSongEnd = () ->
         {
-            LevelStatsDisplay.deaths = player.sessionDeaths;
-            LevelStatsDisplay.hits = player.sessionHits;
-            
             FlxG.save.data.stats.deaths += player.sessionDeaths;
             FlxG.save.data.stats.hits += player.sessionHits;
             
@@ -314,7 +311,7 @@ class PlayState extends MusicSyncedState
         
         FlxTween.num(0, 1, 2, {
             ease: FlxEase.expoIn,
-            onComplete: (_) -> FlxG.switchState(() -> new LevelEndState()),
+            onComplete: (_) -> FlxG.switchState(() -> new LevelEndState(player.sessionHits, player.sessionDeaths, player.sessionDashes)),
         }, (v:Float) ->
             {
                 player.y = startY + (destino - startY) * v;

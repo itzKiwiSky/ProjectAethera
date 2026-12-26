@@ -1,4 +1,4 @@
-#if !html5
+#if (windows)
 package backend;
 
 import flixel.FlxG;

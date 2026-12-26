@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Created with Funkin Packer v0.1.3 https://neeeoo.github.io/funkin-packer/
+-->
+<TextureAtlas imagePath="separators.png" width="824" height="49">
+	<SubTexture name="lil_deco" x="628" y="0" width="196" height="16" rotated="true" frameX="-0" frameY="-6" frameWidth="16" frameHeight="208"/>
+	<SubTexture name="separator" x="0" y="0" width="620" height="49" frameX="-1" frameY="-2" frameWidth="623" frameHeight="53"/>
+</TextureAtlas>

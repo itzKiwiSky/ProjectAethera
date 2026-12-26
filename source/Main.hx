@@ -2,7 +2,7 @@ package;
 
 import core.Global.GlobalMixer;
 import flixel.FlxSprite;
-#if !html5
+#if (windows)
 import backend.FPSCounter;
 #end
 import openfl.display.StageScaleMode;
@@ -22,7 +22,7 @@ class Main extends Sprite
     public static var screenWidth:Int = 1280;
     public static var screenHeight:Int = 720;
     
-    #if !html5
+    #if (windows)
     public static var fpsVar:FPSCounter;
     #end
     
@@ -49,7 +49,7 @@ class Main extends Sprite
         
         FlxSprite.defaultAntialiasing = true;
         
-        #if !html5
+        #if (windows)
         fpsVar = new FPSCounter(10, 3, 0xFFFFFF);
         addChild(fpsVar);
         #end

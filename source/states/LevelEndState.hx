@@ -1,205 +1,154 @@
 package states;
 
-import flixel.FlxObject;
-import flixel.math.FlxMath;
-import flixel.tweens.FlxEase;
-import flixel.tweens.FlxTween;
-import flixel.util.FlxTimer;
-import core.Conductor;
-import flixel.sound.FlxSound;
-import flixel.system.FlxAssets.FlxSoundAsset;
-import core.Global.GlobalMixer;
-import objects.core.LevelStatsDisplay;
-import core.particles.EndingLevelParticles;
-import flixel.FlxG;
-import flixel.util.FlxColor;
-import flixel.FlxCamera;
-import objects.core.Player;
-import flixel.FlxSprite;
 import core.MusicSyncedState;
+import flixel.FlxSprite;
+import flixel.text.FlxText;
+import flixel.graphics.frames.FlxAtlasFrames;
+import flixel.FlxG;
 
-typedef CapeShake =
-{
-    var time:Float;
-    var duration:Float;
-    var intensity:Float;
-    var baseAngle:Float;
-}
-
+// Project.xml: <window width="1280" height="720" />
 class LevelEndState extends MusicSyncedState
 {
-    var platformSprite:FlxSprite;
-    var player:Player;
-    var levelStatsDisplay:LevelStatsDisplay;
+    var decoFrame:FlxSprite;
+    var decoSprite:FlxSprite;
+    var lildeco:FlxSprite;
+    var decoSeparator:FlxSprite;
+    var pressEnter:FlxSprite;
+    var resText:FlxText;
+    var textLevelDisplay:FlxText;
+    var textLevelArtist:FlxText;
+    var statsDeaths:FlxText;
+    var statsDashes:FlxText;
+    var statsHitsText:FlxText;
+    var statsAccuracy:FlxText;
     
-    var cameraObject:FlxObject;
+    static inline final HYPERSPACE_BOLD:String = "assets/embed/fonts/hyperspace_bold.otf";
+    static inline final HYPERSPACE:String = "assets/embed/fonts/hyperspace.otf";
     
-    var gameCam:FlxCamera;
-    // var hudCam:FlxCamera;
-    var cameraBeatTween:FlxTween;
+    var hits:Int = 0;
+    var deaths:Int = 0;
+    var dashes:Int = 0;
+    var accuracy:Float = 0;
     
-    var shakeCape:CapeShake = {
-        time: 0,
-        duration: 0,
-        intensity: 0,
-        baseAngle: 0,
-    };
+    public function new(hits:Int, deaths:Int, dashes:Int)
+    {
+        super();
+        this.hits = hits;
+        this.deaths = deaths;
+        this.dashes = dashes;
+        this.accuracy = 100;
+    }
     
-    var objCenterY:Float;
-    
-    var music:FlxSound;
-    
-    var hitCount:Int = 0;
-    var statsDisplayShown:Bool = false;
-    
-    override function create()
+    override public function create():Void
     {
         super.create();
+        bgColor = 0xFF000000;
         
-        cameraObject = new FlxObject();
-        cameraObject.screenCenter();
-        objCenterY = cameraObject.screenCenter().y;
+        decoFrame = new FlxSprite(-27, -16);
+        decoFrame.loadGraphic("assets/images/menu/levelend/deco_frame.png");
+        decoFrame.setPosition(-27, -16);
         
-        gameCam = new FlxCamera();
-        FlxG.cameras.add(gameCam, true);
+        decoSprite = new FlxSprite(61, 22);
+        decoSprite.makeGraphic(1, 1, 0xFFFFFFFF);
+        decoSprite.scale.set(20, 20);
+        decoSprite.updateHitbox();
+        decoSprite.angle = 45;
+        decoSprite.setPosition(61, 22);
         
-        platformSprite = new FlxSprite();
-        platformSprite.loadGraphic("assets/images/game/platform.png");
-        platformSprite.updateHitbox();
-        platformSprite.y = (FlxG.height - platformSprite.height * 0.5) + 64;
-        platformSprite.immovable = true;
-        platformSprite.screenCenter(X);
-        platformSprite.cameras = [gameCam];
+        resText = new FlxText();
+        resText.font = HYPERSPACE_BOLD;
+        resText.size = 32;
+        resText.text = "level cleared";
+        resText.fieldWidth = 600;
+        resText.color = 0xFFFFFFFF;
+        resText.updateHitbox();
+        resText.setPosition(decoSprite.x + 37, decoSprite.y - 12);
         
-        add(platformSprite);
+        lildeco = new FlxSprite(897, 268);
+        lildeco.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/levelend/separators.png", "assets/images/menu/levelend/separators.xml");
+        lildeco.animation.addByPrefix("lil_deco", "lil_deco", 12, true);
+        lildeco.animation.addByPrefix("separator", "separator", 12, true);
+        lildeco.animation.play("lil_deco");
+        lildeco.scale.set(1, 1.4);
+        lildeco.setPosition(FlxG.width * 0.5 - lildeco.width * 0.5 + 265, FlxG.height * 0.5 - lildeco.height * 0.5 + 12);
         
-        player = new Player();
-        player.screenCenter();
-        player.y = platformSprite.y - player.hitbox.height;
-        player.hitbox.setPosition(player.x, player.y);
-        player.cameras = [gameCam];
-        player.particleEmitter.cameras = [gameCam];
-        add(player);
+        decoSeparator = new FlxSprite(540, 169);
+        decoSeparator.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/levelend/separators.png", "assets/images/menu/levelend/separators.xml");
+        decoSeparator.animation.addByPrefix("lil_deco", "lil_deco", 12, true);
+        decoSeparator.animation.addByPrefix("separator", "separator", 12, true);
+        decoSeparator.animation.play("separator");
+        decoSeparator.setPosition(FlxG.width * 0.5 - decoSeparator.width * 0.5 + 211, FlxG.height * 0.5 - decoSeparator.height * 0.5 - 165);
         
-        levelStatsDisplay = new LevelStatsDisplay();
-        levelStatsDisplay.visible = false;
-        levelStatsDisplay.y += 200;
-        add(levelStatsDisplay);
+        textLevelDisplay = new FlxText();
+        textLevelDisplay.font = HYPERSPACE_BOLD;
+        textLevelDisplay.size = 50;
+        textLevelDisplay.text = "${level_name}";
+        textLevelDisplay.fieldWidth = 600;
+        textLevelDisplay.color = 0xFFFFFFFF;
+        textLevelDisplay.updateHitbox();
+        textLevelDisplay.setPosition(decoSeparator.x + 24, decoSeparator.y - 47);
         
-        var particleEnd:EndingLevelParticles = new EndingLevelParticles(0, FlxG.height);
-        particleEnd.play();
-        add(particleEnd);
+        textLevelArtist = new FlxText();
+        textLevelArtist.font = HYPERSPACE;
+        textLevelArtist.size = 30;
+        textLevelArtist.text = "${artist}";
+        textLevelArtist.fieldWidth = 600;
+        textLevelArtist.color = 0xFFFFFFFF;
+        textLevelArtist.updateHitbox();
+        textLevelArtist.setPosition(decoSeparator.x + 23, decoSeparator.y + 38);
         
-        music = GlobalMixer.music.load("assets/embed/music/80s_tilt.ogg");
+        statsHitsText = new FlxText();
+        statsHitsText.font = HYPERSPACE_BOLD;
+        statsHitsText.size = 38;
+        statsHitsText.text = "hits";
+        statsHitsText.fieldWidth = 400;
+        statsHitsText.color = 0xFFFFFFFF;
+        statsHitsText.updateHitbox();
+        statsHitsText.setPosition(decoSeparator.x + 48, decoSeparator.y + 112);
         
-        Conductor.changeBPM(128);
+        statsDeaths = new FlxText();
+        statsDeaths.font = HYPERSPACE_BOLD;
+        statsDeaths.size = 38;
+        statsDeaths.text = "deaths";
+        statsDeaths.fieldWidth = 400;
+        statsDeaths.color = 0xFFFFFFFF;
+        statsDeaths.updateHitbox();
+        statsDeaths.setPosition(statsHitsText.x, statsHitsText.y + 60);
         
-        if (!music.playing)
-        {
-            music.play();
-            music.looped = true;
-        }
+        statsDashes = new FlxText();
+        statsDashes.font = HYPERSPACE_BOLD;
+        statsDashes.size = 38;
+        statsDashes.text = "dashes";
+        statsDashes.fieldWidth = 400;
+        statsDashes.color = 0xFFFFFFFF;
+        statsDashes.updateHitbox();
+        statsDashes.setPosition(statsDeaths.x + 2, statsDeaths.y + 60);
         
-        LevelStatsDisplay.onEnd = () ->
-        {
-            FlxTween.num(1, 0, 0.5, null, (n:Float) ->
-            {
-                if (music != null)
-                    music.pitch = n;
-                    
-                if (music != null)
-                    if (music.pitch <= 0)
-                        music.stop();
-                        
-                FlxG.camera.fade(FlxColor.BLACK, 0.5, false, () -> returnToMenu(true));
-            });
-        };
+        statsAccuracy = new FlxText();
+        statsAccuracy.font = HYPERSPACE_BOLD;
+        statsAccuracy.size = 38;
+        statsAccuracy.text = "accuracy";
+        statsAccuracy.fieldWidth = 400;
+        statsAccuracy.color = 0xFFFFFFFF;
+        statsAccuracy.updateHitbox();
+        statsAccuracy.setPosition(statsDashes.x, statsDashes.y + 60);
         
-        FlxTimer.wait(2, () ->
-        {
-            FlxTween.num(0, 1, 0.4, null, (n:Float) -> particleEnd.setAlpha(n));
-            particleEnd.play();
-        });
+        pressEnter = new FlxSprite(163, 528);
+        pressEnter.loadGraphic("assets/images/menu/levelend/press_enter.png");
+        pressEnter.scale.set(0.93, 0.93);
+        pressEnter.setPosition(FlxG.width * 0.5 - pressEnter.width * 0.5, FlxG.height - pressEnter.height - 68);
         
-        FlxG.camera.fade(FlxColor.WHITE, 0.5, false);
-        
-        gameCam.follow(cameraObject, LOCKON, 1);
-    }
-    
-    function returnToMenu(openLevelSelect:Bool):Void
-    {
-        gameCam.fade(FlxColor.BLACK, 0.4, false, () -> FlxG.switchState(() -> new MainMenuState(openLevelSelect)));
-    }
-    
-    override function update(elapsed:Float)
-    {
-        if (music != null)
-            Conductor.songPosition = music.time;
-            
-        super.update(elapsed);
-        
-        player.updatePlayer(elapsed);
-        FlxG.collide(player.hitbox, platformSprite);
-        
-        cameraObject.y = FlxMath.lerp(cameraObject.y, cameraObject.screenCenter().y, 0.067);
-        
-        /*if (shakeCape.time > 0)
-            {
-                shakeCape.time -= elapsed;
-                var decay = Math.max(shakeCape.time / shakeCape.duration, 0); // 1 -> 0
-                levelStatsDisplay.angle = shakeCape.baseAngle + FlxG.random.float(-1, 1) * shakeCape.intensity * decay;
-            }
-            else
-                levelStatsDisplay.angle = shakeCape.baseAngle; */
-        
-        FlxG.watch.add(this, "hitCount", "Beats");
-    }
-    
-    override function onBeatHit()
-    {
-        hitCount++;
-        
-        if (hitCount == 15)
-            showStatsDisplay();
-            
-        if (hitCount >= 31)
-        {
-            shakeAngle(0.3, hitCount >= 47 ? 6 : 2);
-            if (hitCount >= 47)
-                cameraObject.y += 10;
-        }
-    }
-    
-    function showStatsDisplay()
-    {
-        if (statsDisplayShown)
-            return;
-            
-        GlobalMixer.sfx.play("assets/sounds/sfx_complete.ogg");
-        statsDisplayShown = true;
-        levelStatsDisplay.visible = true;
-        FlxTween.tween(levelStatsDisplay, {y: -80}, 0.5, {
-            ease: FlxEase.backOut,
-            onComplete: (_) -> levelStatsDisplay.play()
-        });
-    }
-    
-    public function shakeAngle(duration:Float, intensity:Float)
-    {
-        shakeCape.duration = duration;
-        shakeCape.time = duration;
-        shakeCape.intensity = intensity;
-    }
-    
-    public function updateShake(spr:FlxSprite, elapsed:Float)
-    {
-        if (shakeCape.time > 0)
-        {
-            shakeCape.time -= elapsed;
-            var decay = Math.max(shakeCape.time / shakeCape.duration, 0); // 1 -> 0
-            spr.angle = shakeCape.baseAngle + FlxG.random.float(-1, 1) * shakeCape.intensity * decay;
-        }
-        else
-            spr.angle = shakeCape.baseAngle;
+        add(decoFrame);
+        add(resText);
+        add(decoSprite);
+        add(lildeco);
+        add(decoSeparator);
+        add(textLevelDisplay);
+        add(textLevelArtist);
+        add(statsHitsText);
+        add(statsDeaths);
+        add(statsDashes);
+        add(statsAccuracy);
+        add(pressEnter);
     }
 }

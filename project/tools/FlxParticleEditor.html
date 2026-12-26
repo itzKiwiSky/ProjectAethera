@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editor de FlxParticleEmitter</title>
+<meta name="claude:search" content="Editor interativo de partículas para HaxeFlixel. Ajuste propriedades do FlxParticleEmitter (velocidade, ângulo, vida, alpha, escala, cor, aceleração) com sliders, veja o preview ao vivo e copie o código Haxe gerado. Parecido com um particle editor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#14161c;--panel:#1c1f27;--line:#2d313c;--tx:#e6e8ee;--mut:#8a90a0;--ac:#4cc9f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef0f4;--panel:#fff;--line:#d5d9e2;--tx:#1b1e26;--mut:#6a7080;--ac:#0a7bb5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;padding:12px;max-width:1300px;margin:auto}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px}
+canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;border-radius:4px;background:#0b0c10;touch-action:none;cursor:crosshair}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+button,select{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:4px;padding:6px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.mut{color:var(--mut);font-size:12px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:860px){.side{max-height:none}}
+h2{font-size:13px;margin:12px 0 6px;color:var(--ac);font-weight:600}
+h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:92px 1fr 44px;gap:6px;align-items:center;margin:3px 0}
+.row label{color:var(--mut);font-size:12px}
+.row output{font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.row.c{grid-template-columns:92px 1fr 1fr}
+input[type=color]{width:100%;height:26px;border:1px solid var(--line);background:none;padding:0}
+pre{margin:0;background:#0b0c10;color:#cfe3ee;border-radius:4px;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace;overflow:auto;max-height:300px;white-space:pre}
+.code{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
+.code .bar{margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div>
+    <div class="stage">
+      <canvas id="cv" width="800" height="600"></canvas>
+      <div class="bar">
+        <button id="bExplode">Explodir (E)</button>
+        <button id="bPause">Pausar</button>
+        <button id="bReset">Resetar</button>
+        <select id="preset"></select>
+        <span class="mut" id="stat"></span>
+      </div>
+      <div class="mut" style="margin-top:6px">Clique ou arraste no preview para mover o emissor. Em modo explosão, clique dispara uma nova explosão.</div>
+    </div>
+  </div>
+  <div class="side" id="side"></div>
+  <div class="code">
+    <div class="bar"><strong>Exportar</strong>
+      <select id="fmt"><option value="snip">Trecho Haxe</option><option value="cls">Classe Haxe</option><option value="json">JSON</option></select>
+      <input id="cname" value="MyEmitter" size="12" aria-label="Nome da classe" title="Nome da classe">
+      <button id="bCopy">Copiar</button><button id="bSave">Salvar arquivo</button><button id="bImp">Importar JSON</button>
+      <input type="file" id="fImp" accept=".json,application/json" hidden>
+      <span class="mut" id="msg"></span></div>
+    <pre id="code"></pre>
+    <details style="margin-top:8px"><summary class="mut">Colar JSON</summary><textarea id="paste" rows="6" style="width:100%;margin-top:6px;background:#0b0c10;color:#cfe3ee;border:1px solid var(--line);border-radius:4px;font:12px ui-monospace,Consolas,monospace"></textarea><button id="bPaste" style="margin-top:6px">Carregar</button></details>
+  </div>
+</div>
+<script>
+const CV=document.getElementById('cv'),ctx=CV.getContext('2d');
+const DEF={
+  mode:'CIRCLE',explode:false,freq:0.02,qty:0,max:300,
+  w:0,h:0,
+  sMin0:60,sMax0:160,sMin1:0,sMax1:0,
+  aMin:-110,aMax:-70,
+  lMin:0.6,lMax:1.4,
+  a0Min:1,a0Max:1,a1Min:0,a1Max:0,
+  sc0Min:1,sc0Max:1.5,sc1Min:0,sc1Max:0.2,
+  c0:'#ffd060',c1:'#ff3a1a',
+  accX:0,accY:0,dragX:0,dragY:0,
+  angV:0,angVMax:0,rotMin:0,rotMax:0,size:8,add:true
+};
+const PRESETS={
+  'Fogo':{...DEF},
+  'Fonte':{...DEF,sMin0:200,sMax0:320,aMin:-100,aMax:-80,accY:500,lMin:1.5,lMax:2.2,c0:'#8fd8ff',c1:'#2060ff',sc0Min:.8,sc0Max:1.2,sc1Min:.5,sc1Max:.8,freq:.01,add:true},
+  'Explosão':{...DEF,mode:'CIRCLE',explode:true,qty:150,max:150,sMin0:100,sMax0:300,sMin1:0,sMax1:20,aMin:-180,aMax:180,lMin:.5,lMax:1.1,drag:0,dragX:120,dragY:120,c0:'#ffffff',c1:'#ff8800',sc0Min:1.5,sc0Max:2.5,sc1Min:0,sc1Max:.3},
+  'Neve':{...DEF,w:700,h:0,sMin0:20,sMax0:50,aMin:80,aMax:100,lMin:5,lMax:8,c0:'#ffffff',c1:'#bcd4ff',a0Min:.6,a0Max:1,a1Min:.3,a1Max:.6,sc0Min:.4,sc0Max:1,sc1Min:.4,sc1Max:1,freq:.04,max:500,add:false},
+  'Faíscas':{...DEF,sMin0:150,sMax0:400,aMin:-180,aMax:0,accY:600,lMin:.4,lMax:.9,c0:'#fff3a0',c1:'#ff5500',sc0Min:.5,sc0Max:1,sc1Min:0,sc1Max:0,freq:.005}
+};
+let P={...DEF};
+const GROUPS=[
+ ['Emissão',[
+  ['file'],['sel','mode','launchMode',['CIRCLE','SQUARE']],
+  ['chk','explode','modo explosão'],
+  ['n','freq','frequency (s)',0.002,0.3,0.002],
+  ['n','qty','quantity (0=∞)',0,500,5],
+  ['n','max','maxSize',10,1000,10],
+  ['n','w','width',0,780,10],['n','h','height',0,580,10],
+  ['n','size','tam. partícula',2,32,1],
+  ['chk','add','blend ADD']]],
+ ['speed.set(...)',[
+  ['n','sMin0','start min',0,800,5],['n','sMax0','start max',0,800,5],
+  ['n','sMin1','end min',0,800,5],['n','sMax1','end max',0,800,5]]],
+ ['launchAngle.set(min, max)',[
+  ['n','aMin','min (°)',-360,360,1],['n','aMax','max (°)',-360,360,1]]],
+ ['lifespan.set(min, max)',[
+  ['n','lMin','min (s)',0.1,10,0.1],['n','lMax','max (s)',0.1,10,0.1]]],
+ ['alpha.set(...)',[
+  ['n','a0Min','start min',0,1,0.05],['n','a0Max','start max',0,1,0.05],
+  ['n','a1Min','end min',0,1,0.05],['n','a1Max','end max',0,1,0.05]]],
+ ['scale.set(...)',[
+  ['n','sc0Min','start min',0,5,0.05],['n','sc0Max','start max',0,5,0.05],
+  ['n','sc1Min','end min',0,5,0.05],['n','sc1Max','end max',0,5,0.05]]],
+ ['color.set(...)',[['col']]],
+ ['Física',[
+  ['n','accX','acceleration X',-1000,1000,10],['n','accY','acceleration Y',-1000,1000,10],
+  ['n','dragX','drag X',0,600,5],['n','dragY','drag Y',0,600,5],
+  ['n','angV','angVel min',-720,720,10],['n','angVMax','angVel max',-720,720,10],['n','rotMin','angle min (°)',0,360,5],['n','rotMax','angle max (°)',0,360,5]]]
+];
+const side=document.getElementById('side'),ctl={};
+function build(){
+ side.innerHTML='';
+ for(const [title,items] of GROUPS){
+  const h=document.createElement('h2');h.textContent=title;side.appendChild(h);
+  for(const it of items){
+   const r=document.createElement('div');r.className='row';
+   if(it[0]==='file'){
+    r.style.gridTemplateColumns='1fr';
+    r.innerHTML='<label>textura (sprite)</label><input type="file" accept="image/*"><button type="button">Remover textura</button>';
+    r.children[1].onchange=e=>loadTex(e.target.files[0]);
+    r.children[2].onclick=()=>{tex=null;texName='';cache=[];upd()};
+   }else if(it[0]==='col'){
+    r.className='row c';
+    r.innerHTML='<label>start / end</label>';
+    for(const k of ['c0','c1']){const i=document.createElement('input');i.type='color';i.value=P[k];
+     i.oninput=()=>{P[k]=i.value;cache=[];upd()};ctl[k]=i;r.appendChild(i)}
+   }else if(it[0]==='n'){
+    const [,k,lb,mn,mx,st]=it;
+    r.innerHTML=`<label>${lb}</label><input type="range" min="${mn}" max="${mx}" step="${st}"><output></output>`;
+    const i=r.children[1],o=r.children[2];i.value=P[k];o.textContent=P[k];
+    i.oninput=()=>{P[k]=+i.value;o.textContent=P[k];upd()};ctl[k]=[i,o];
+   }else if(it[0]==='chk'){
+    const [,k,lb]=it;r.style.gridTemplateColumns='92px 1fr';
+    r.innerHTML=`<label>${lb}</label><input type="checkbox">`;
+    const i=r.children[1];i.checked=P[k];i.style.justifySelf='start';
+    i.onchange=()=>{P[k]=i.checked;if(k==='explode')resetEmit();upd()};ctl[k]=i;
+   }else{
+    const [,k,lb,opts]=it;
+    r.innerHTML=`<label>${lb}</label><select>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    const i=r.children[1];i.value=P[k];i.onchange=()=>{P[k]=i.value;upd()};ctl[k]=i;
+   }
+   side.appendChild(r);
+  }
+ }
+}
+function setP(np){P={...DEF,...np};cache=[];build();resetEmit();upd()}
+const sel=document.getElementById('preset');
+Object.keys(PRESETS).forEach(n=>sel.add(new Option(n)));
+sel.onchange=()=>{ps=[];setP(PRESETS[sel.value])};
+
+let tex=null,texName='',cache=[];
+function loadTex(f){if(!f)return;const im=new Image();im.onload=()=>{tex=im;texName=f.name;cache=[];upd()};im.src=URL.createObjectURL(f)}
+function tinted(t){
+ const i=Math.round(t*32);
+ if(cache[i])return cache[i];
+ const a=hex(P.c0),b=hex(P.c1),u=i/32;
+ const c=document.createElement('canvas');c.width=tex.width;c.height=tex.height;
+ const g=c.getContext('2d');g.drawImage(tex,0,0);
+ g.globalCompositeOperation='multiply';
+ g.fillStyle=`rgb(${Math.round(lerp(a[0],b[0],u))},${Math.round(lerp(a[1],b[1],u))},${Math.round(lerp(a[2],b[2],u))})`;
+ g.fillRect(0,0,c.width,c.height);
+ g.globalCompositeOperation='destination-in';g.drawImage(tex,0,0);
+ return cache[i]=c;
+}
+let ps=[],timer=0,emitted=0,paused=false,ex={x:400,y:420};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function hex(c){return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]}
+function emit(){
+ if(ps.length>=P.max)return;
+ const lmin=Math.min(P.lMin,P.lMax),lmax=Math.max(P.lMin,P.lMax);
+ const ang=rnd(P.aMin,P.aMax)*Math.PI/180;
+ let vx=Math.cos(ang),vy=Math.sin(ang);
+ if(P.mode==='SQUARE'){vx=rnd(-1,1);vy=rnd(-1,1)}
+ ps.push({x:ex.x+rnd(-P.w/2,P.w/2),y:ex.y+rnd(-P.h/2,P.h/2),
+  dx:vx,dy:vy,ex:0,ey:0,age:0,life:rnd(lmin,lmax),
+  s0:rnd(P.sMin0,P.sMax0),s1:rnd(P.sMin1,P.sMax1),
+  a0:rnd(P.a0Min,P.a0Max),a1:rnd(P.a1Min,P.a1Max),
+  k0:rnd(P.sc0Min,P.sc0Max),k1:rnd(P.sc1Min,P.sc1Max),rot:rnd(P.rotMin,P.rotMax),av:rnd(P.angV,P.angVMax)});
+}
+function burst(){const n=P.qty||P.max;for(let i=0;i<n&&ps.length<P.max;i++)emit()}
+function resetEmit(){timer=0;emitted=0}
+function step(dt){
+ if(!P.explode){
+  timer+=dt;
+  while(timer>=P.freq&&(P.qty===0||emitted<P.qty)){timer-=P.freq;emit();emitted++}
+ }
+ for(let i=ps.length-1;i>=0;i--){
+  const p=ps[i];p.age+=dt;
+  if(p.age>=p.life){ps.splice(i,1);continue}
+  // aceleração e drag como no Flixel (drag só age sobre a velocidade extra)
+  p.ex+=P.accX*dt;p.ey+=P.accY*dt;
+  const dx=P.dragX*dt,dy=P.dragY*dt;
+  p.ex=Math.abs(p.ex)>dx&&P.dragX>0?p.ex-Math.sign(p.ex)*dx:(P.dragX>0?0:p.ex);
+  p.ey=Math.abs(p.ey)>dy&&P.dragY>0?p.ey-Math.sign(p.ey)*dy:(P.dragY>0?0:p.ey);
+  const t=p.age/p.life,sp=lerp(p.s0,p.s1,t);
+  p.x+=(p.dx*sp+p.ex)*dt;p.y+=(p.dy*sp+p.ey)*dt;
+  p.rot+=p.av*dt;
+ }
+}
+function draw(){
+ ctx.globalCompositeOperation='source-over';
+ ctx.fillStyle='#0b0c10';ctx.fillRect(0,0,800,600);
+ ctx.strokeStyle='#ffffff14';ctx.lineWidth=1;
+ for(let x=0;x<=800;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,600);ctx.stroke()}
+ for(let y=0;y<=600;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke()}
+ ctx.globalCompositeOperation=P.add?'lighter':'source-over';
+ const c0=hex(P.c0),c1=hex(P.c1);
+ for(const p of ps){
+  const t=p.age/p.life,a=lerp(p.a0,p.a1,t),k=lerp(p.k0,p.k1,t)*P.size;
+  if(k<=0||a<=0)continue;
+  const r=Math.round(lerp(c0[0],c1[0],t)),g=Math.round(lerp(c0[1],c1[1],t)),b=Math.round(lerp(c0[2],c1[2],t));
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+  ctx.globalAlpha=a;
+  if(tex){const sc=k/P.size;ctx.drawImage(tinted(t),-tex.width*sc/2,-tex.height*sc/2,tex.width*sc,tex.height*sc)}
+  else{ctx.fillStyle=`rgb(${r},${g},${b})`;ctx.fillRect(-k/2,-k/2,k,k)}
+  ctx.restore();
+ }
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ // marcador do emissor
+ ctx.strokeStyle='#4cc9f0';ctx.lineWidth=1;
+ if(P.w>0||P.h>0)ctx.strokeRect(ex.x-P.w/2,ex.y-P.h/2,P.w,P.h);
+ ctx.beginPath();ctx.moveTo(ex.x-6,ex.y);ctx.lineTo(ex.x+6,ex.y);ctx.moveTo(ex.x,ex.y-6);ctx.lineTo(ex.x,ex.y+6);ctx.stroke();
+}
+let last=performance.now();
+function loop(n){
+ const dt=Math.min((n-last)/1000,.05);last=n;
+ if(!paused)step(dt);
+ draw();
+ document.getElementById('stat').textContent=ps.length+' partículas';
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function pos(e){const r=CV.getBoundingClientRect();return{x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*600/r.height}}
+let drag=false;
+CV.onpointerdown=e=>{drag=true;CV.setPointerCapture(e.pointerId);ex=pos(e);if(P.explode)burst()};
+CV.onpointermove=e=>{if(drag)ex=pos(e)};
+CV.onpointerup=()=>drag=false;
+document.getElementById('bExplode').onclick=()=>burst();
+document.getElementById('bPause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Continuar':'Pausar'};
+document.getElementById('bReset').onclick=()=>{ps=[];ex={x:400,y:420};resetEmit()};
+addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E'){if(!/INPUT|SELECT/.test(document.activeElement.tagName))burst()}});
+
+const f=n=>+(+n).toFixed(3);
+function upd(){
+ const c=h=>'0xFF'+h.slice(1).toUpperCase();
+ const L=[];
+ L.push(`var emitter = new FlxEmitter(${Math.round(ex.x)}, ${Math.round(ex.y)}, ${P.max});`);
+ L.push(texName?`emitter.loadParticles("assets/images/${texName||'particle.png'}", ${P.max});`:`emitter.makeParticles(${P.size}, ${P.size}, FlxColor.WHITE, ${P.max});`);
+ if(P.rotMin||P.rotMax)L.push(`emitter.angle.set(${P.rotMin}, ${P.rotMax});`);
+ L.push(`emitter.launchMode = FlxEmitterMode.${P.mode};`);
+ if(P.w||P.h)L.push(`emitter.width = ${P.w};\nemitter.height = ${P.h};`);
+ L.push(`emitter.speed.set(${f(P.sMin0)}, ${f(P.sMax0)}, ${f(P.sMin1)}, ${f(P.sMax1)});`);
+ L.push(`emitter.launchAngle.set(${f(P.aMin)}, ${f(P.aMax)});`);
+ L.push(`emitter.lifespan.set(${f(P.lMin)}, ${f(P.lMax)});`);
+ L.push(`emitter.alpha.set(${f(P.a0Min)}, ${f(P.a0Max)}, ${f(P.a1Min)}, ${f(P.a1Max)});`);
+ L.push(`emitter.scale.set(${f(P.sc0Min)}, ${f(P.sc0Min)}, ${f(P.sc0Max)}, ${f(P.sc0Max)}, ${f(P.sc1Min)}, ${f(P.sc1Min)}, ${f(P.sc1Max)}, ${f(P.sc1Max)});`);
+ L.push(`emitter.color.set(${c(P.c0)}, ${c(P.c0)}, ${c(P.c1)}, ${c(P.c1)});`);
+ if(P.accX||P.accY)L.push(`emitter.acceleration.set(${P.accX}, ${P.accY});`);
+ if(P.dragX||P.dragY)L.push(`emitter.drag.set(${P.dragX}, ${P.dragY});`);
+ if(P.angV||P.angVMax)L.push(`emitter.angularVelocity.set(${P.angV}, ${P.angVMax});`);
+ if(P.add)L.push(`emitter.blend = BlendMode.ADD;`);
+ L.push(`add(emitter);`);
+ L.push(P.explode?`emitter.start(true, 0, ${P.qty||P.max});`:`emitter.start(false, ${f(P.freq)}, ${P.qty});`);
+ snipText=L.join('\n');showCode();
+}
+document.getElementById('bCopy').onclick=async e=>{
+ const t=document.getElementById('code').textContent;
+ try{await navigator.clipboard.writeText(t);e.target.textContent='Copiado'}catch(_){
+  const r=document.createRange();r.selectNodeContents(document.getElementById('code'));
+  const s=getSelection();s.removeAllRanges();s.addRange(r);e.target.textContent='Selecionado'}
+ setTimeout(()=>e.target.textContent='Copiar',1500);
+};
+let snipText='';
+const $=id=>document.getElementById(id);
+const msg=s=>{$('msg').textContent=s};
+function cname(){const s=$('cname').value.replace(/[^A-Za-z0-9_]/g,'')||'MyEmitter';return /^[0-9]/.test(s)?'_'+s:s}
+function genClass(){
+ const body=[];let start='';
+ for(const l of snipText.split('\n')){
+  if(l.startsWith('var emitter')||l==='add(emitter);')continue;
+  if(l.startsWith('emitter.start(')){start=l.replace('emitter.','');continue}
+  body.push('\t\t'+l.replace(/^emitter\./,''));
+ }
+ const imp=['flixel.effects.particles.FlxEmitter','flixel.util.FlxColor'];
+ if(P.add)imp.push('openfl.display.BlendMode');
+ return 'package;\n\n'+imp.map(i=>'import '+i+';').join('\n')+'\n\nclass '+cname()+' extends FlxEmitter\n{\n\tpublic function new(x:Float = 0, y:Float = 0)\n\t{\n\t\tsuper(x, y, '+P.max+');\n'+body.join('\n')+'\n\t}\n\n\tpublic function play(?px:Float, ?py:Float):Void\n\t{\n\t\tif (px != null) x = px;\n\t\tif (py != null) y = py;\n\t\t'+start+'\n\t}\n}\n';
+}
+function toJSON(){return JSON.stringify({
+ version:1,maxSize:P.max,launchMode:P.mode,explode:P.explode,frequency:P.freq,quantity:P.qty,
+ width:P.w,height:P.h,texture:texName||null,particleSize:P.size,blend:P.add?'ADD':'NORMAL',
+ speed:{startMin:P.sMin0,startMax:P.sMax0,endMin:P.sMin1,endMax:P.sMax1},
+ launchAngle:{min:P.aMin,max:P.aMax},
+ lifespan:{min:P.lMin,max:P.lMax},
+ alpha:{startMin:P.a0Min,startMax:P.a0Max,endMin:P.a1Min,endMax:P.a1Max},
+ scale:{startMin:P.sc0Min,startMax:P.sc0Max,endMin:P.sc1Min,endMax:P.sc1Max},
+ color:{start:P.c0,end:P.c1},
+ acceleration:{x:P.accX,y:P.accY},
+ drag:{x:P.dragX,y:P.dragY},
+ angularVelocity:{min:P.angV,max:P.angVMax},
+ angle:{min:P.rotMin,max:P.rotMax}
+},null,2)}
+function fromJSON(t){
+ let j;try{j=JSON.parse(t)}catch(e){return 'JSON inválido: '+e.message}
+ if(!j||typeof j!=='object'||Array.isArray(j))return 'JSON inválido: esperado um objeto';
+ const n=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
+ const c=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d;
+ const g=k=>(j[k]&&typeof j[k]==='object')?j[k]:{};
+ const sp=g('speed'),la=g('launchAngle'),ls=g('lifespan'),al=g('alpha'),sc=g('scale'),co=g('color'),ac=g('acceleration'),dr=g('drag'),av=g('angularVelocity'),an=g('angle');
+ P={...DEF,
+  mode:j.launchMode==='SQUARE'?'SQUARE':'CIRCLE',explode:!!j.explode,
+  freq:n(j.frequency,DEF.freq),qty:n(j.quantity,DEF.qty),max:n(j.maxSize,DEF.max),
+  w:n(j.width,0),h:n(j.height,0),size:n(j.particleSize,DEF.size),add:j.blend!=='NORMAL',
+  sMin0:n(sp.startMin,DEF.sMin0),sMax0:n(sp.startMax,DEF.sMax0),sMin1:n(sp.endMin,DEF.sMin1),sMax1:n(sp.endMax,DEF.sMax1),
+  aMin:n(la.min,DEF.aMin),aMax:n(la.max,DEF.aMax),lMin:n(ls.min,DEF.lMin),lMax:n(ls.max,DEF.lMax),
+  a0Min:n(al.startMin,DEF.a0Min),a0Max:n(al.startMax,DEF.a0Max),a1Min:n(al.endMin,DEF.a1Min),a1Max:n(al.endMax,DEF.a1Max),
+  sc0Min:n(sc.startMin,DEF.sc0Min),sc0Max:n(sc.startMax,DEF.sc0Max),sc1Min:n(sc.endMin,DEF.sc1Min),sc1Max:n(sc.endMax,DEF.sc1Max),
+  c0:c(co.start,DEF.c0),c1:c(co.end,DEF.c1),
+  accX:n(ac.x,0),accY:n(ac.y,0),dragX:n(dr.x,0),dragY:n(dr.y,0),
+  angV:n(av.min,0),angVMax:n(av.max,0),rotMin:n(an.min,0),rotMax:n(an.max,0)};
+ const name=typeof j.texture==='string'?j.texture:'';
+ if(name!==texName)tex=null;
+ texName=name;cache=[];ps=[];
+ build();resetEmit();upd();
+ return null;
+}
+function showCode(){
+ const f=$('fmt').value;
+ $('code').textContent=f==='cls'?genClass():f==='json'?toJSON():snipText;
+}
+function doImport(t){
+ const err=fromJSON(t);
+ msg(err||('JSON carregado'+(texName&&!tex?'. Escolha a textura "'+texName+'" de novo para ver no preview.':'')));
+}
+$('fmt').onchange=showCode;$('cname').oninput=showCode;
+$('bImp').onclick=()=>$('fImp').click();
+$('fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;doImport(await f.text());e.target.value=''};
+$('bPaste').onclick=()=>doImport($('paste').value);
+$('bSave').onclick=async()=>{
+ const f=$('fmt').value,txt=$('code').textContent;
+ const name=f==='json'?'emitter.json':f==='cls'?cname()+'.hx.txt':'emitter-snippet.txt';
+ let d=null;try{d=window.claude&&await window.claude.use('downloads')}catch(_){}
+ if(!d){msg('Salvar indisponível aqui. Use Copiar.');return}
+ try{await d.save({filename:name,data:txt});msg(f==='cls'?'Salvo como .txt: remova o .txt do nome para usar como .hx':'Salvo')}
+ catch(e){msg(e&&e.code==='declined'?'Cancelado':'Não foi possível salvar. Use Copiar.')}
+};
+const _upd=upd;
+CV.addEventListener('pointermove',()=>{if(drag)_upd()});
+build();upd();
+</script>
+</body>
+</html>

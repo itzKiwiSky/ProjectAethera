@@ -53,6 +53,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     
     public var sessionDeaths:Int = 0;
     public var sessionHits:Int = 0;
+    public var sessionDashes:Int = 0;
     
     public function new()
     {
