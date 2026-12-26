@@ -95,7 +95,7 @@ class PerspectiveBackground extends FlxTypedSpriteGroup<FlxSprite>
         glowMountain.alpha = 0.5;
         add(glowMountain);
         
-        palmFrames = FlxAtlasFrames.fromSparrow("assets/images/menu/charselect/palm_trees.png", "assets/images/menu/charselect/palm_trees.xml");
+        palmFrames = FlxAtlasFrames.fromSparrow("assets/images/menu/levelend/palm_trees.png", "assets/images/menu/levelend/palm_trees.xml");
         treeLayerIndex = members.length;
         trees = new Array<PerspectiveGridSprite>();
     }
