@@ -2,7 +2,6 @@ package states;
 
 import core.particles.EndingLevelParticles;
 import objects.core.LevelDisplayName;
-import objects.core.LevelStatsDisplay;
 import core.Global.GlobalMixer;
 import flixel.util.FlxTimer;
 import states.substates.PausedSubstate;
@@ -69,7 +68,6 @@ class PlayState extends MusicSyncedState
     var levelTitleName:String;
     var artistName:String;
     
-    var levelStatsDisplay:LevelStatsDisplay;
     var levelNameDisplay:LevelDisplayName;
     var levelNameCloseTimer:FlxTimer;
     var particleEnd:EndingLevelParticles;
@@ -239,11 +237,6 @@ class PlayState extends MusicSyncedState
         levelNameDisplay.setPosition(20, 60);
         add(levelNameDisplay);
         
-        levelStatsDisplay = new LevelStatsDisplay();
-        levelStatsDisplay.visible = false;
-        levelStatsDisplay.y += 200;
-        add(levelStatsDisplay);
-        
         particleEnd = new EndingLevelParticles(0, FlxG.height);
         add(particleEnd);
         
@@ -266,12 +259,6 @@ class PlayState extends MusicSyncedState
             
             FlxTimer.wait(0.75, () ->
             {
-                // FlxTween.num(0, 1, 0.4, null, (n:Float) -> particleEnd.setAlpha(n));
-                // levelStatsDisplay.visible = true;
-                // FlxTween.tween(levelStatsDisplay, {y: -80}, 0.5, {ease: FlxEase.backOut, onComplete: (_) -> levelStatsDisplay.play()});
-                // particleEnd.play();
-                // GlobalMixer.sfx.play("assets/sounds/sfx_complete.ogg");
-                
                 setDefaultPlayerPosition();
                 player.canMove = false;
                 
