@@ -204,32 +204,3 @@ class LevelEndStateOld extends MusicSyncedState
             spr.angle = shakeCape.baseAngle;
     }
 }
-
-class TransitionScreen extends FlxTypedSpriteGroup<FlxSprite>
-{
-    static inline final TILE_SIZE:Int = 32;
-    
-    public var onEnd:Void->Void;
-    
-    public function new()
-    {
-        super();
-        
-        for (y in 0...Std.int(FlxG.height / TILE_SIZE))
-        {
-            for (x in 0...Std.int(FlxG.width / TILE_SIZE))
-            {
-                var tile:FlxSprite = new FlxSprite();
-                if (FlxG.bitmap.checkCache("1x1px"))
-                    tile.loadGraphic(FlxG.bitmap.get("1x1px"));
-                else
-                    tile.makeGraphic(1, 1, FlxColor.WHITE, false, "1x1px");
-                tile.setGraphicSize(TILE_SIZE, TILE_SIZE);
-                tile.updateHitbox();
-                add(tile);
-            }
-        }
-    }
-    
-    public function playTransition() {}
-}

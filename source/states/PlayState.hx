@@ -66,6 +66,9 @@ class PlayState extends MusicSyncedState
     var cameraMotionTime:Float = 0;
     var shownLevelName:Bool = false;
     
+    var levelTitleName:String;
+    var artistName:String;
+    
     var levelStatsDisplay:LevelStatsDisplay;
     var levelNameDisplay:LevelDisplayName;
     var levelNameCloseTimer:FlxTimer;
@@ -228,6 +231,9 @@ class PlayState extends MusicSyncedState
         
         final loadedLevel:LevelData = reloadLevelData();
         
+        levelTitleName = loadedLevel.meta.title;
+        artistName = loadedLevel.meta.artist;
+        
         levelNameDisplay = new LevelDisplayName(loadedLevel.meta.title, loadedLevel.meta.artist);
         levelNameDisplay.cameras = [hudCam];
         levelNameDisplay.setPosition(20, 60);
@@ -311,7 +317,7 @@ class PlayState extends MusicSyncedState
         
         FlxTween.num(0, 1, 2, {
             ease: FlxEase.expoIn,
-            onComplete: (_) -> FlxG.switchState(() -> new LevelEndState(player.sessionHits, player.sessionDeaths, player.sessionDashes)),
+            onComplete: (_) -> FlxG.switchState(() -> new LevelEndState(levelTitleName, artistName, player.sessionHits, player.sessionDeaths, player.sessionDashes)),
         }, (v:Float) ->
             {
                 player.y = startY + (destino - startY) * v;

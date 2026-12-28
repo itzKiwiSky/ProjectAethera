@@ -1,5 +1,12 @@
 package states;
 
+import objects.menu.levelend.TextLevelDisplayName;
+import objects.menu.levelend.StatsDisplay;
+import objects.menu.levelend.LevelEndTransition;
+import flixel.tweens.FlxEase;
+import flixel.util.FlxSpriteUtil;
+import flixel.tweens.FlxTween;
+import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.FlxObject;
 import flixel.math.FlxMath;
 import flixel.sound.FlxSound;
@@ -21,6 +28,40 @@ typedef CameraShakeEvent =
     var baseAngle:Float;
 }
 
+enum abstract AnimationComponents(Int) from Int to Int
+{
+    var None = 0;
+    var Bounce = 1 << 0; // 1
+    var Shake = 1 << 1; // 2
+    var Zoom = 1 << 2; // 4
+    
+    // Helper methods
+    public inline function has(flag:AnimationComponents):Bool
+    {
+        return (this & flag) == flag;
+    }
+    
+    public inline function hasAny(flag:AnimationComponents):Bool
+    {
+        return (this & flag) != 0;
+    }
+    
+    public inline function add(flag:AnimationComponents):AnimationComponents
+    {
+        return this | flag;
+    }
+    
+    public inline function remove(flag:AnimationComponents):AnimationComponents
+    {
+        return this & ~flag;
+    }
+    
+    public inline function toggle(flag:AnimationComponents):AnimationComponents
+    {
+        return this ^ flag;
+    }
+}
+
 // Project.xml: <window width="1280" height="720" />
 class LevelEndState extends MusicSyncedState
 {
@@ -28,20 +69,13 @@ class LevelEndState extends MusicSyncedState
     var decoFrame:FlxSprite;
     var decoSprite:FlxSprite;
     var resText:FlxText;
-    var lildeco:FlxSprite;
-    var decoSeparator:FlxSprite;
-    var textLevelDisplay:FlxText;
-    var textLevelArtist:FlxText;
-    var statsHitsText:FlxText;
-    var statsDeaths:FlxText;
-    var statsDashes:FlxText;
+    var textLevelDisplayName:TextLevelDisplayName;
+    var statsDisplay:StatsDisplay;
     var statsAccuracy:FlxText;
     var pressEnter:FlxSprite;
-    var statsHitCount:FlxText;
     var badgeRank:FlxSprite;
-    var statsDeathCount:FlxText;
-    var statsDashesCount:FlxText;
     var statsAccuracyCount:FlxText;
+    var transitionScreen:LevelEndTransition;
     
     // special camera //
     var cameraObject:FlxObject;
@@ -53,16 +87,22 @@ class LevelEndState extends MusicSyncedState
     static inline final GRID_H:Int = 250;
     static inline final SPEED:Int = 250;
     
+    var canPressEnter:Bool = false;
+    
     final GRID_W:Int = FlxG.width;
     
     var hits:Int = 0;
     var deaths:Int = 0;
     var dashes:Int = 0;
-    var accuracy:Float = 0;
+    var accuracy:Float = 100;
+    var levelName:String = "";
+    var levelArtist:String = "";
     
     var beatCount:Int = 0;
     
     var objCenterY:Float = 0;
+    
+    var time:Float = 0;
     
     var cameraShake:CameraShakeEvent = {
         time: 0,
@@ -71,13 +111,16 @@ class LevelEndState extends MusicSyncedState
         baseAngle: 0,
     };
     
-    public function new(hits:Int, deaths:Int, dashes:Int)
+    var animationEffects:AnimationComponents = None;
+    
+    public function new(levelName:String, levelArtist:String, hits:Int, deaths:Int, dashes:Int)
     {
         super();
+        this.levelName = levelName;
+        this.levelArtist = levelArtist;
         this.hits = hits;
         this.deaths = deaths;
         this.dashes = dashes;
-        this.accuracy = 100;
     }
     
     override public function create():Void
@@ -131,88 +174,25 @@ class LevelEndState extends MusicSyncedState
         resText.updateHitbox();
         resText.setPosition(decoSprite.x + 37, decoSprite.y - 12);
         
-        lildeco = new FlxSprite(896, 272);
-        lildeco.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/levelend/separators.png", "assets/images/menu/levelend/separators.xml");
-        lildeco.animation.addByNames("lil_deco", ["lil_deco"], 12, true);
-        lildeco.animation.addByNames("separator", ["separator"], 12, true);
-        lildeco.animation.play("lil_deco");
-        lildeco.scale.set(1, 1.4);
-        lildeco.setPosition(FlxG.width * 0.5 - lildeco.width * 0.5 + 264, FlxG.height * 0.5 - lildeco.height * 0.5 + 16);
-        
-        decoSeparator = new FlxSprite(560, 152);
-        decoSeparator.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/levelend/separators.png", "assets/images/menu/levelend/separators.xml");
-        decoSeparator.animation.addByNames("lil_deco", ["lil_deco"], 12, true);
-        decoSeparator.animation.addByNames("separator", ["separator"], 12, true);
-        decoSeparator.animation.play("separator");
-        decoSeparator.setPosition(FlxG.width * 0.5 - 80, FlxG.height * 0.5 - 208);
-        
-        textLevelDisplay = new FlxText();
-        textLevelDisplay.font = HYPERSPACE_BOLD;
-        textLevelDisplay.size = 50;
-        textLevelDisplay.text = "\u0024{level_name}";
-        textLevelDisplay.fieldWidth = 600;
-        textLevelDisplay.color = 0xFFFFFFFF;
-        textLevelDisplay.updateHitbox();
-        textLevelDisplay.setPosition(decoSeparator.x + 24, decoSeparator.y - 47);
-        
-        textLevelArtist = new FlxText();
-        textLevelArtist.font = HYPERSPACE;
-        textLevelArtist.size = 30;
-        textLevelArtist.text = "\u0024{level_artist}";
-        textLevelArtist.fieldWidth = 600;
-        textLevelArtist.color = 0xFFFFFFFF;
-        textLevelArtist.updateHitbox();
-        textLevelArtist.setPosition(decoSeparator.x + 23, decoSeparator.y + 38);
-        
-        statsHitsText = new FlxText();
-        statsHitsText.font = HYPERSPACE_BOLD;
-        statsHitsText.size = 38;
-        statsHitsText.text = "hits";
-        statsHitsText.fieldWidth = 400;
-        statsHitsText.color = 0xFFFFFFFF;
-        statsHitsText.updateHitbox();
-        statsHitsText.setPosition(decoSeparator.x + 48, decoSeparator.y + 112);
-        
-        statsDeaths = new FlxText();
-        statsDeaths.font = HYPERSPACE_BOLD;
-        statsDeaths.size = 38;
-        statsDeaths.text = "deaths";
-        statsDeaths.fieldWidth = 400;
-        statsDeaths.color = 0xFFFFFFFF;
-        statsDeaths.updateHitbox();
-        statsDeaths.setPosition(statsHitsText.x, statsHitsText.y + 60);
-        
-        statsDashes = new FlxText();
-        statsDashes.font = HYPERSPACE_BOLD;
-        statsDashes.size = 38;
-        statsDashes.text = "dashes";
-        statsDashes.fieldWidth = 400;
-        statsDashes.color = 0xFFFFFFFF;
-        statsDashes.updateHitbox();
-        statsDashes.setPosition(statsDeaths.x + 2, statsDeaths.y + 60);
-        
-        statsAccuracy = new FlxText();
-        statsAccuracy.font = HYPERSPACE_BOLD;
-        statsAccuracy.size = 38;
-        statsAccuracy.text = "accuracy";
-        statsAccuracy.fieldWidth = 400;
-        statsAccuracy.color = 0xFFFFFFFF;
-        statsAccuracy.updateHitbox();
-        statsAccuracy.setPosition(statsDashes.x, statsDashes.y + 60);
+        textLevelDisplayName = new TextLevelDisplayName(levelName, levelArtist);
+        textLevelDisplayName.alpha = 0;
+        statsDisplay = new StatsDisplay(textLevelDisplayName.decoSeparator);
+        statsDisplay.onEnd = () ->
+        {
+            badgeRank.visible = true;
+            FlxG.camera.fade(FlxColor.WHITE, 0.2, false, () -> FlxG.camera.fade(FlxColor.WHITE, 0.13, true, () ->
+            {
+                FlxTween.tween(pressEnter, {alpha: 1}, 0.67, {
+                    onComplete: (_) -> canPressEnter = true
+                });
+            }));
+        }
         
         pressEnter = new FlxSprite(163, 528);
         pressEnter.loadGraphic("assets/images/menu/levelend/press_enter.png");
         pressEnter.scale.set(0.93, 0.93);
         pressEnter.setPosition(FlxG.width * 0.5 - pressEnter.width * 0.5, FlxG.height - pressEnter.height - 68);
-        
-        statsHitCount = new FlxText();
-        statsHitCount.font = HYPERSPACE_BOLD;
-        statsHitCount.size = 38;
-        statsHitCount.text = "00";
-        statsHitCount.fieldWidth = 400;
-        statsHitCount.color = 0xFFFFFFFF;
-        statsHitCount.updateHitbox();
-        statsHitCount.setPosition(lildeco.x + 35, lildeco.y - 8);
+        pressEnter.alpha = 0;
         
         badgeRank = new FlxSprite(64, 152);
         badgeRank.frames = FlxAtlasFrames.fromSparrow("assets/images/menu/shared/rank_badges.png", "assets/images/menu/shared/rank_badges.xml");
@@ -223,100 +203,134 @@ class LevelEndState extends MusicSyncedState
         badgeRank.animation.addByNames("s_tier", ["s_tier"], 0, false);
         badgeRank.animation.play("a_tier");
         badgeRank.scale.set(1.2, 1.2);
+        badgeRank.visible = false;
         
-        statsDeathCount = new FlxText();
-        statsDeathCount.font = HYPERSPACE_BOLD;
-        statsDeathCount.size = 38;
-        statsDeathCount.text = "00";
-        statsDeathCount.fieldWidth = 400;
-        statsDeathCount.color = 0xFFFFFFFF;
-        statsDeathCount.updateHitbox();
-        statsDeathCount.setPosition(lildeco.x + 35, lildeco.y + 53);
-        
-        statsDashesCount = new FlxText();
-        statsDashesCount.font = HYPERSPACE_BOLD;
-        statsDashesCount.size = 38;
-        statsDashesCount.text = "00";
-        statsDashesCount.fieldWidth = 400;
-        statsDashesCount.color = 0xFFFFFFFF;
-        statsDashesCount.updateHitbox();
-        statsDashesCount.setPosition(lildeco.x + 35, lildeco.y + 112);
-        
-        statsAccuracyCount = new FlxText();
-        statsAccuracyCount.font = HYPERSPACE_BOLD;
-        statsAccuracyCount.size = 38;
-        statsAccuracyCount.text = "99.23%";
-        statsAccuracyCount.fieldWidth = 400;
-        statsAccuracyCount.color = 0xFFFFFFFF;
-        statsAccuracyCount.updateHitbox();
-        statsAccuracyCount.setPosition(lildeco.x + 35, lildeco.y + 172);
+        transitionScreen = new LevelEndTransition();
         
         add(botGrid);
         add(bgS);
         add(decoFrame);
         add(resText);
         add(decoSprite);
-        add(lildeco);
-        add(decoSeparator);
-        add(textLevelDisplay);
-        add(textLevelArtist);
-        add(statsHitsText);
-        add(statsDeaths);
-        add(statsDashes);
-        add(statsAccuracy);
+        add(textLevelDisplayName);
+        add(statsDisplay);
         add(pressEnter);
-        add(statsHitCount);
         add(badgeRank);
-        add(statsDeathCount);
-        add(statsDashesCount);
-        add(statsAccuracyCount);
+        
+        add(transitionScreen);
+        
+        transitionScreen.playTransition();
         
         music = GlobalMixer.music.load("assets/embed/music/80s_tilt.ogg");
         
         Conductor.changeBPM(128);
         
-        if (music != null)
-            if (!music.playing)
-            {
-                music.play();
-                music.looped = true;
-            }
-            
+        transitionScreen.onEnd = () ->
+        {
+            if (music != null)
+                if (!music.playing)
+                {
+                    music.play();
+                    music.looped = true;
+                }
+        };
+        
         FlxG.camera.follow(cameraObject, LOCKON, 1);
+        
+        // FlxG.debugger.visible = true;
     }
     
     override function update(elapsed:Float)
     {
+        time += elapsed;
         if (music != null)
             Conductor.songPosition = music.time;
             
         super.update(elapsed);
-        var step:Float = SPEED * elapsed;
-        botGrid.scrollY -= step;
+        botGrid.scrollY -= SPEED * elapsed;
+        botGrid.scrollX += SPEED * elapsed;
         
         cameraObject.y = FlxMath.lerp(cameraObject.y, cameraObject.screenCenter().y, 0.067);
         FlxG.camera.zoom = FlxMath.lerp(FlxG.camera.zoom, 1, 0.067);
         badgeRank.y = FlxMath.lerp(badgeRank.y, 152, 0.067);
         
         updateSpritesShake([badgeRank], elapsed);
+        
+        if (FlxG.keys.justPressed.SPACE)
+            FlxG.log.notice('Beat registered at: $beatCount');
+            
+        FlxG.watch.add(this, "beatCount", "Beats");
+        
+        if (canPressEnter)
+            if (FlxG.keys.justPressed.ENTER)
+                FlxTween.num(1, 0, 0.5, null, (n:Float) ->
+                {
+                    if (music != null)
+                        music.pitch = n;
+                        
+                    if (music != null)
+                        if (music.pitch <= 0)
+                            music.stop();
+                            
+                    FlxG.camera.fade(FlxColor.BLACK, 0.5, false, () -> returnToMenu(true));
+                });
     }
+    
+    inline function returnToMenu(openLevelSelect:Bool):Void
+        FlxG.camera.fade(FlxColor.BLACK, 0.4, false, () -> FlxG.switchState(() -> new MainMenuState(openLevelSelect)));
+        
+    static inline final BEAT_START:Int = 16;
+    static inline final BEAT_GROOVE:Int = 32;
+    static inline final BEAT_BUILD_UP:Int = 46;
+    static inline final BEAT_DROP:Int = 48;
     
     override function onBeatHit()
     {
         beatCount++;
         
-        // if (beatCount == 15) {}
-        // showStatsDisplay();
-        
-        if (beatCount >= 31)
+        if (beatCount > 7 && beatCount % 5 == 0)
+            statsDisplay.revealNextPair();
+            
+        switch (beatCount)
         {
-            shakeAngle(0.3, beatCount >= 47 ? 6 : 2);
-            FlxG.camera.zoom = 1.02;
+            case 2:
+                var lastX:Float = textLevelDisplayName.x;
+                textLevelDisplayName.x -= 176;
+                FlxTween.tween(textLevelDisplayName, {x: lastX, alpha: 1}, 0.78, {
+                    ease: FlxEase.elasticOut,
+                });
+            case BEAT_START:
+                animationEffects = Bounce;
+            case BEAT_GROOVE:
+                animationEffects = Bounce | Zoom;
+            case BEAT_BUILD_UP:
+                animationEffects = None;
+            case BEAT_DROP:
+                animationEffects = Bounce | Shake | Zoom;
+                flash(badgeRank, 0.4);
         }
         
-        badgeRank.y -= beatCount >= 20 ? 8 : 3;
+        if (animationEffects.has(Bounce))
+            cameraObject.y -= 5;
+            
+        if (animationEffects.has(Zoom))
+            FlxG.camera.zoom = 1.0234;
+            
+        if (animationEffects.has(Shake))
+            shakeAngle(0.2, FlxG.random.float(4, 6));
+    }
+    
+    function flash(sprite:FlxSprite, duration:Float)
+    {
+        final tint:FlxColor = FlxColor.WHITE;
+        var color:FlxColor = tint.rgb;
+        final strength:Float = tint.alphaFloat;
         
-        cameraObject.y += beatCount >= 47 ? 10 : 4;
+        FlxTween.num(0, 1, duration, null, (n:Float) ->
+        {
+            color.alphaFloat = strength * (1 - FlxEase.circIn(n));
+            FlxSpriteUtil.setTint(sprite, color);
+        });
     }
     
     inline function shakeAngle(duration:Float, intensity:Float)
@@ -328,7 +342,7 @@ class LevelEndState extends MusicSyncedState
     
     inline function updateSpritesShake(spr:Array<FlxSprite>, elapsed:Float)
     {
-        if (spr.length <= 0)
+        if (spr.length == 0)
             return;
             
         for (sprite in spr)

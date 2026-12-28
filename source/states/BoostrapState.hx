@@ -17,6 +17,6 @@ class BoostrapState extends FlxState
     {
         SaveUtils.bind("nx_aethera", UserPreferences);
         GlobalMixer.applyPreferences();
-        FlxG.switchState(() -> new LevelEndState(10, 10, 10));
+        FlxG.switchState(() -> new LevelEndState("life is game", "kay", 10, 10, 10));
     }
 }
