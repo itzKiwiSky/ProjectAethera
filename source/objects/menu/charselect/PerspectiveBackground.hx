@@ -1,5 +1,6 @@
 package objects.menu.charselect;
 
+import objects.menu.shared.PerspectiveGrid;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.util.FlxGradient;
