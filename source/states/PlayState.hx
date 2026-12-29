@@ -133,6 +133,7 @@ class PlayState extends MusicSyncedState
         setDefaultPlayerPosition();
         player.cameras = [gameCam];
         player.particleEmitter.cameras = [gameCam];
+        player.dashExplosionParticles.cameras = [gameCam];
         
         // os efeitos precisam existir antes do load, é o que registra bg_color, camera_zoom...
         runtime = new LevelRuntime(background, platformSprite, gameCam);
@@ -141,6 +142,7 @@ class PlayState extends MusicSyncedState
         
         add(background);
         add(player);
+        add(player.dashExplosionParticles);
         add(player.particleEmitter);
         add(platformSprite);
         add(runtime.active);

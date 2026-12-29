@@ -2,6 +2,7 @@ package objects.core;
 
 import flixel.graphics.FlxGraphic;
 import core.Global.GlobalMixer;
+import core.particles.DashExplosionParticles;
 import flixel.util.FlxSpriteUtil;
 import flixel.effects.particles.FlxEmitter;
 import flixel.input.gamepad.FlxGamepad;
@@ -16,8 +17,20 @@ import flixel.util.FlxColor;
 import openfl.display.BitmapData;
 import openfl.geom.Point;
 
+enum abstract DashMode(String) to String
+{
+    var SHIFT = "shift";
+    var DOUBLE_TAP_JUMP = "doubleTapJump";
+}
+
 class Player extends FlxTypedSpriteGroup<FlxSprite>
 {
+    static inline var DASH_SPEED:Float = 1100;
+    static inline var DASH_DURATION:Float = 0.14;
+    static inline var DASH_INVULNERABILITY_DURATION:Float = 0.22;
+    static inline var DASH_COOLDOWN:Float = 0.5;
+    static inline var DOUBLE_TAP_WINDOW:Float = 0.3;
+
     var playerSprite:FlxSprite;
     var playerFadeSprite:FlxSprite;
     var playerFrame:FlxSprite;
@@ -36,8 +49,19 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     
     var playerSpeed:Float = 350;
     var playerSize:Int = 48;
+    var dashTimer:Float = 0;
+    var dashCooldown:Float = 0;
+    var dashInvulnerabilityTimer:Float = 0;
+    var dashInvencible:Bool = false;
+    var dashDirection:Float = 1;
+    var facingDirection:Float = 1;
+    var airRotationDirection:Float = 1;
+    var jumpTapTimer:Float = 0;
+
+    public var dashMode(default, null):DashMode = DashMode.SHIFT;
     
     public var particleEmitter:FlxEmitter;
+    public var dashExplosionParticles:DashExplosionParticles;
     
     public var invencible:Bool = false;
     
@@ -78,6 +102,8 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         particleEmitter.lifespan.set(0.25, 0.5);
         particleEmitter.speed.set(80, 180);
         particleEmitter.launchAngle.set(-180, 180);
+
+        dashExplosionParticles = new DashExplosionParticles();
         
         playerSprite = new FlxSprite();
         updateSkin();
@@ -120,6 +146,18 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         
         if (isKilled)
             return;
+
+        if (dashCooldown > 0)
+            dashCooldown = Math.max(0, dashCooldown - elapsed);
+
+        if (dashInvulnerabilityTimer > 0)
+        {
+            dashInvulnerabilityTimer = Math.max(0, dashInvulnerabilityTimer - elapsed);
+            dashInvencible = dashInvulnerabilityTimer > 0;
+        }
+
+        if (jumpTapTimer > 0)
+            jumpTapTimer = Math.max(0, jumpTapTimer - elapsed);
             
         if (hitbox.isTouching(DOWN) && FlxG.keys.anyPressed([UP, SPACE, Z, W]))
             hitbox.velocity.y = -440;
@@ -147,16 +185,41 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
             var movingRight:Int = FlxG.keys.anyPressed([D]) ? 1 : 0;
             var movingLeft:Int = FlxG.keys.anyPressed([A]) ? 1 : 0;
             var dir:Float = (movingRight - movingLeft) - gamepadAxis;
-            
-            hitbox.velocity.x = dir * playerSpeed;
-            
-            if (!hitbox.isTouching(DOWN) && dir != 0)
-                playerSprite.angle += (dir * 360) * elapsed;
-            else
+
+            if (dir != 0)
+                facingDirection = dir > 0 ? 1 : -1;
+
+            if (wasDashPressed() && dashCooldown <= 0)
             {
+                dashDirection = facingDirection;
+                dashTimer = DASH_DURATION;
+                dashCooldown = DASH_COOLDOWN;
+                dashInvulnerabilityTimer = DASH_INVULNERABILITY_DURATION;
+                dashInvencible = true;
+                dashExplosionParticles.play(hitbox.x + hitbox.width * 0.5, hitbox.y + hitbox.height * 0.5);
+                sessionDashes++;
+            }
+
+            if (dashTimer > 0)
+            {
+                hitbox.velocity.x = dashDirection * DASH_SPEED;
+                dashTimer = Math.max(0, dashTimer - elapsed);
+            }
+            else
+                hitbox.velocity.x = dir * playerSpeed;
+
+            if (hitbox.isTouching(DOWN))
+            {
+                var rotationDirection:Float = dashTimer > 0 ? dashDirection : dir;
+                if (rotationDirection == 0)
+                    rotationDirection = facingDirection;
+                airRotationDirection = rotationDirection > 0 ? 1 : -1;
+
                 var angle:Float = Math.ffloor(playerSprite.angle % 360);
                 playerSprite.angle = 90 * Math.round(angle / 90);
             }
+            else
+                playerSprite.angle += airRotationDirection * 360 * elapsed;
         }
         
         // update graphic //
@@ -182,11 +245,40 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
         dialHealth.angle = playerSprite.angle;
         dialFrame.angle = playerSprite.angle;
     }
+
+    public function setDashMode(mode:DashMode):Void
+    {
+        dashMode = mode;
+        jumpTapTimer = 0;
+    }
+
+    function wasDashPressed():Bool
+    {
+        if (dashMode == DashMode.SHIFT)
+            return FlxG.keys.justPressed.SHIFT || (activeGamepad != null && activeGamepad.justPressed.X);
+
+        if (!FlxG.keys.anyJustPressed([UP, SPACE, Z, W]))
+            return false;
+
+        if (jumpTapTimer > 0)
+        {
+            jumpTapTimer = 0;
+            return true;
+        }
+
+        jumpTapTimer = DOUBLE_TAP_WINDOW;
+        return false;
+    }
     
     public function reboot()
     {
         health = maxHealth;
         isKilled = false;
+        dashTimer = 0;
+        dashCooldown = 0;
+        dashInvulnerabilityTimer = 0;
+        dashInvencible = false;
+        jumpTapTimer = 0;
         playerFadeSprite.visible = true;
         playerSprite.visible = true;
         dialHealth.visible = true;
@@ -195,6 +287,9 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     
     public function damage()
     {
+        if (dashInvencible)
+            return;
+
         if (invencible && !wasHit)
         {
             trace("The player was hit! ");
@@ -226,6 +321,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     {
         sessionDeaths = 0;
         sessionHits = 0;
+        sessionDashes = 0;
     }
     
     // o único lugar que mexe no dial; chame de novo se a vida mudar por outro caminho (cura, restart)

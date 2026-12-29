@@ -2,8 +2,9 @@
 [X] stats count
 [.] implement dash
 [.] implement settings menu
+[.] Fix player rotation (dont rotate when changing direction)
 
 
-later
+later (real future)
  
 more obstacles with collision
