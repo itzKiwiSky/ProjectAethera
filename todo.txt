@@ -1,5 +1,5 @@
 [X] kill crashes the game
-[.] stats count
+[X] stats count
 [.] implement dash
 [.] implement settings menu
 
