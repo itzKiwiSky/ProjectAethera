@@ -1,5 +1,9 @@
-[X] Pause menu
-[X] Settings
-[X] Enter play animation
-[.] End play animation
-[X] Splash with text
+[X] kill crashes the game
+[.] stats count
+[.] implement dash
+[.] implement settings menu
+
+
+later
+ 
+more obstacles with collision

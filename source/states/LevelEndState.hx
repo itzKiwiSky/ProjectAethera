@@ -94,7 +94,7 @@ class LevelEndState extends MusicSyncedState
     var hits:Int = 0;
     var deaths:Int = 0;
     var dashes:Int = 0;
-    var accuracy:Float = 100;
+    var rankScore:Float = 100;
     var levelName:String = "";
     var levelArtist:String = "";
     
@@ -130,7 +130,9 @@ class LevelEndState extends MusicSyncedState
         cameraObject = new FlxObject();
         cameraObject.screenCenter();
         objCenterY = cameraObject.screenCenter().y;
-        
+
+        rankScore = Math.max(0, Math.min(100, 100 - 2 * hits - 12 * deaths));
+
         PerspectiveGrid.spacingX = 250;
         PerspectiveGrid.spacingY = 80;
         
@@ -176,7 +178,7 @@ class LevelEndState extends MusicSyncedState
         
         textLevelDisplayName = new TextLevelDisplayName(levelName, levelArtist);
         textLevelDisplayName.alpha = 0;
-        statsDisplay = new StatsDisplay(textLevelDisplayName.decoSeparator);
+        statsDisplay = new StatsDisplay(textLevelDisplayName.decoSeparator, hits, deaths, dashes);
         statsDisplay.onEnd = () ->
         {
             badgeRank.visible = true;
@@ -201,7 +203,7 @@ class LevelEndState extends MusicSyncedState
         badgeRank.animation.addByNames("c_tier", ["c_tier"], 0, false);
         badgeRank.animation.addByNames("f_tier", ["f_tier"], 0, false);
         badgeRank.animation.addByNames("s_tier", ["s_tier"], 0, false);
-        badgeRank.animation.play("a_tier");
+        badgeRank.animation.play(getRankTier());
         badgeRank.scale.set(1.2, 1.2);
         badgeRank.visible = false;
         
@@ -239,7 +241,20 @@ class LevelEndState extends MusicSyncedState
         
         // FlxG.debugger.visible = true;
     }
-    
+
+    function getRankTier():String
+    {
+        if (rankScore >= 100)
+            return "s_tier";
+        if (rankScore >= 90)
+            return "a_tier";
+        if (rankScore >= 75)
+            return "b_tier";
+        if (rankScore >= 50)
+            return "c_tier";
+        return "f_tier";
+    }
+
     override function update(elapsed:Float)
     {
         time += elapsed;

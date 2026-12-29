@@ -21,7 +21,7 @@ class StatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
     
     var endFunc:Bool = false;
     
-    public function new(decoSeparator:FlxSprite)
+    public function new(decoSeparator:FlxSprite, hits:Int, deaths:Int, dashes:Int)
     {
         super();
         
@@ -35,9 +35,9 @@ class StatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
         lildeco.alpha = 0;
         add(lildeco);
         
-        addStatItem("hits", decoSeparator.x + 48, decoSeparator.y + 112, lildeco.y - 8);
-        addStatItem("deaths", decoSeparator.x + 48, decoSeparator.y + 172, lildeco.y + 53);
-        addStatItem("dashes", decoSeparator.x + 50, decoSeparator.y + 232, lildeco.y + 112);
+        addStatItem("hits", hits, decoSeparator.x + 48, decoSeparator.y + 112, lildeco.y - 8);
+        addStatItem("deaths", deaths, decoSeparator.x + 48, decoSeparator.y + 172, lildeco.y + 53);
+        addStatItem("dashes", dashes, decoSeparator.x + 50, decoSeparator.y + 232, lildeco.y + 112);
         
         for (labelText in statItemText)
             add(labelText);
@@ -46,7 +46,7 @@ class StatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
             add(countText);
     }
     
-    function addStatItem(label:String, labelX:Float, labelY:Float, countY:Float):Void
+    function addStatItem(label:String, count:Int, labelX:Float, labelY:Float, countY:Float):Void
     {
         var labelText = new FlxText();
         labelText.font = HYPERSPACE_BOLD;
@@ -61,7 +61,7 @@ class StatsDisplay extends FlxTypedSpriteGroup<FlxSprite>
         var countText = new FlxText();
         countText.font = HYPERSPACE_BOLD;
         countText.size = 38;
-        countText.text = "00";
+        countText.text = StringTools.lpad(Std.string(count), "0", 2);
         countText.fieldWidth = 400;
         countText.color = 0xFFFFFFFF;
         countText.updateHitbox();

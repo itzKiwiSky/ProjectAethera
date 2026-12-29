@@ -189,10 +189,10 @@ class PlayState extends MusicSyncedState
             
             songStartPending = false;
             
-            FlxTween.tween(grayscale, {strength: 1}, 0.75, {
+            FlxTween.num(grayscale.strength, 1, 0.75, {
                 ease: FlxEase.sineOut,
                 type: ONESHOT,
-            });
+            }, (strength:Float) -> grayscale.strength = strength);
             
             final deathTime:Float = music.time;
             music.pause();
@@ -201,13 +201,14 @@ class PlayState extends MusicSyncedState
                 if (music == null)
                     return;
                     
+                final deathMusic:FlxSound = music;
                 final rewindTo:Float = Math.max(songStartTime, deathTime - 5000);
-                music.pitch = 0.5;
-                music.play();
-                FlxTween.tween(music, {pitch: 3}, 4, {
+                deathMusic.pitch = 0.5;
+                deathMusic.play();
+                FlxTween.num(deathMusic.pitch, 3, 4, {
                     ease: FlxEase.quadIn,
                     type: ONESHOT,
-                });
+                }, (pitch:Float) -> deathMusic.pitch = pitch);
                 FlxTween.num(deathTime, rewindTo, 4, {
                     ease: FlxEase.quadIn,
                     onComplete: (t:FlxTween) ->

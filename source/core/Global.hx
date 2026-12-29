@@ -104,7 +104,7 @@ class Global
      */
     public static function playDefaultMenuSong()
     {
-        final path:String = "assets/embed/music/miami_sky.ogg";
+        final path:String = "assets/embed/music/alienation.ogg";
         playMenuAudio(path, 133);
     }
 }
