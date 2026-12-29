@@ -99,7 +99,7 @@
 
 	<haxedef name='no-deprecation-warnings' />
 
-	<section if="debug">
+	<section>
 		<prebuild cmd="haxe -cp tools --run tools.Prebuild" />
 
 		<!-- Runs after the build finishes -->
