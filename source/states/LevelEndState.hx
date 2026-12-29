@@ -157,7 +157,7 @@ class LevelEndState extends MusicSyncedState
         bgS.screenCenter();
         
         decoFrame = new FlxSprite(-27, -16);
-        decoFrame.loadGraphic("assets/images/menu/levelend/deco_frame.png");
+        decoFrame.loadGraphic("assets/images/menu/shared/deco_frame.png");
         decoFrame.setPosition(-27, -16);
         
         decoSprite = new FlxSprite(61, 22);
