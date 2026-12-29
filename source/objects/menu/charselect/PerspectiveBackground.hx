@@ -1,4 +1,4 @@
-package objects.menu;
+package objects.menu.charselect;
 
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.graphics.frames.FlxAtlasFrames;

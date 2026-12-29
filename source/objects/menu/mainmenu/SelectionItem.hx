@@ -1,4 +1,4 @@
-package objects.menu;
+package objects.menu.mainmenu;
 
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;

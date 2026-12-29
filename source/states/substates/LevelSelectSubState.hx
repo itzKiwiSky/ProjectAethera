@@ -1,15 +1,13 @@
 package states.substates;
 
-import objects.menu.MusicInfoSprite;
+import objects.menu.levelselect.MusicInfoSprite;
 import core.Global;
-import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
-import flixel.text.FlxText;
 import flixel.math.FlxMath;
 import states.PlayState;
 import core.Conductor;
 import core.Global.GlobalMixer;
 import flixel.sound.FlxSound;
-import objects.menu.SongListMenu;
+import objects.menu.levelselect.SongListMenu;
 import core.level.Level;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;

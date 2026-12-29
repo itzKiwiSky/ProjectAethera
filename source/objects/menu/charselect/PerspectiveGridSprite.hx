@@ -1,4 +1,4 @@
-package objects.menu;
+package objects.menu.charselect;
 
 import flixel.FlxG;
 import flixel.FlxSprite;

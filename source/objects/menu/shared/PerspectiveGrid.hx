@@ -1,4 +1,4 @@
-package objects.menu;
+package objects.menu.shared;
 
 import flixel.FlxSprite;
 import flixel.system.FlxAssets.FlxShader;

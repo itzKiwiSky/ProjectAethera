@@ -1,6 +1,6 @@
 package states;
 
-import objects.menu.PerspectiveBackground;
+import objects.menu.charselect.PerspectiveBackground;
 import flixel.FlxObject;
 import openfl.Assets;
 import flixel.math.FlxMath;

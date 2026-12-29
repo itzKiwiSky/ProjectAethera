@@ -1,4 +1,4 @@
-package objects.menu;
+package objects.menu.levelselect;
 
 import states.substates.LevelSelectSubState.LevelSelectSubstate;
 import flixel.util.FlxColor;

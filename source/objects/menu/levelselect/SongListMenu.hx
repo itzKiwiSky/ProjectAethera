@@ -1,4 +1,4 @@
-package objects.menu;
+package objects.menu.levelselect;
 
 import core.level.Level.LevelData;
 import flixel.util.FlxSpriteUtil;

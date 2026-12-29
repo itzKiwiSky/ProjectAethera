@@ -13,7 +13,7 @@ import flixel.sound.FlxSound;
 import core.Conductor;
 import core.Global.GlobalMixer;
 import flixel.util.FlxColor;
-import objects.menu.PerspectiveGrid;
+import objects.menu.shared.PerspectiveGrid;
 import core.MusicSyncedState;
 import flixel.FlxSprite;
 import flixel.text.FlxText;
@@ -130,9 +130,9 @@ class LevelEndState extends MusicSyncedState
         cameraObject = new FlxObject();
         cameraObject.screenCenter();
         objCenterY = cameraObject.screenCenter().y;
-
+        
         rankScore = Math.max(0, Math.min(100, 100 - 2 * hits - 12 * deaths));
-
+        
         PerspectiveGrid.spacingX = 250;
         PerspectiveGrid.spacingY = 80;
         
@@ -241,7 +241,7 @@ class LevelEndState extends MusicSyncedState
         
         // FlxG.debugger.visible = true;
     }
-
+    
     function getRankTier():String
     {
         if (rankScore >= 100)
@@ -254,7 +254,7 @@ class LevelEndState extends MusicSyncedState
             return "c_tier";
         return "f_tier";
     }
-
+    
     override function update(elapsed:Float)
     {
         time += elapsed;
