@@ -1,5 +1,8 @@
 package states;
 
+import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
+import flixel.group.FlxGroup.FlxTypedGroup;
+import core.Global;
 import core.Global.GlobalMixer;
 import flixel.FlxG;
 import flixel.graphics.frames.FlxAtlasFrames;
@@ -7,6 +10,12 @@ import flixel.text.FlxText;
 import flixel.FlxSprite;
 import flixel.util.FlxColor;
 import flixel.FlxState;
+
+enum SelectionMenu
+{
+    CATEGORY;
+    OPTIONS;
+}
 
 class SettingsMenuState extends FlxState
 {
@@ -16,12 +25,16 @@ class SettingsMenuState extends FlxState
     var decoText:FlxSprite;
     var titleText:FlxText;
     var sepDeco:FlxSprite;
-    
-    static inline final NEXA_BOLD:String = "assets/embed/fonts/nexa_bold.otf";
-    static inline final NEXA_LIGHT:String = "assets/embed/fonts/nexa_light.otf";
+    var selectSprite:FlxSprite;
     
     var categoryOptionsName:Array<String> = ["Video", "Audio", "Gameplay"];
-    var categoryOptions:Array<FlxText> = [];
+    var categoryOptions:FlxTypedGroup<FlxText>;
+    
+    var optionsList:FlxTypedGroup<FlxText>;
+    
+    var currentSelectionMenu:SelectionMenu = CATEGORY;
+    var currentCategoryItem:Int = 0;
+    var currentOptionItem:Int = 0;
     
     override public function create():Void
     {
@@ -40,7 +53,7 @@ class SettingsMenuState extends FlxState
         decoText.setPosition(54, 16);
         
         titleText = new FlxText();
-        titleText.font = NEXA_BOLD;
+        titleText.font = Global.NEXA_BOLD;
         titleText.size = 36;
         titleText.text = "Settings";
         titleText.fieldWidth = 200;
@@ -58,16 +71,79 @@ class SettingsMenuState extends FlxState
         sepDeco.angle = 90;
         sepDeco.setPosition(145, 331);
         
+        selectSprite = new FlxSprite();
+        if (FlxG.bitmap.checkCache("1x1px"))
+            selectSprite.loadGraphic(FlxG.bitmap.get("1x1px"));
+        else
+            selectSprite.makeGraphic(1, 1, FlxColor.WHITE, false, "1x1px");
+            
+        add(selectSprite);
+        
+        categoryOptions = new FlxTypedGroup<FlxText>();
+        
+        final startY:Float = 128;
+        final fontSize:Int = 40;
+        
+        var lastLength:Float = 0;
+        
+        for (i in 0...categoryOptionsName.length)
+        {
+            var item:String = categoryOptionsName[i];
+            var text:FlxText = new FlxText();
+            text.font = Global.NEXA_BOLD;
+            text.size = fontSize;
+            text.text = item;
+            text.updateHitbox();
+            text.x = 64;
+            text.y = startY + (text.height + fontSize + 4) * i;
+            
+            if (text.width > lastLength)
+                lastLength = text.width;
+                
+            categoryOptions.add(text);
+        }
+        
+        selectSprite.setGraphicSize(lastLength + 32, categoryOptions.members[0].height + 8);
+        selectSprite.updateHitbox();
+        selectSprite.x = 48;
+        
         add(frameDeco);
         add(titleText);
         add(decoText);
         add(sepDeco);
+        add(categoryOptions);
     }
     
     override function update(elapsed:Float)
     {
         super.update(elapsed);
         
+        var selectedText:FlxText = categoryOptions.members[currentCategoryItem];
+        var targetY:Float = selectedText.y + (selectedText.height - selectSprite.height) * 0.5;
+        
+        switch (currentSelectionMenu)
+        {
+            case CATEGORY:
+                selectSprite.y += (targetY - selectSprite.y) * 0.06;
+                selectCategory();
+                for (text in categoryOptions)
+                {
+                    var targetColor:FlxColor = text == selectedText ? FlxColor.BLACK : FlxColor.WHITE;
+                    text.color = FlxColor.interpolate(text.color, targetColor, 0.06);
+                }
+            case OPTIONS:
+                //
+        }
+        
+        if (FlxG.keys.justPressed.ENTER)
+            switch (currentSelectionMenu)
+            {
+                case CATEGORY:
+                    currentSelectionMenu = OPTIONS;
+                case OPTIONS:
+                    //
+            }
+            
         if (FlxG.keys.justPressed.ESCAPE)
             returnToMenu();
     }
@@ -76,5 +152,34 @@ class SettingsMenuState extends FlxState
     {
         GlobalMixer.sfx.play("assets/sounds/sfx_back.ogg");
         FlxG.camera.fade(FlxColor.BLACK, 0.35, false, () -> FlxG.switchState(() -> new MainMenuState()));
+    }
+    
+    function selectCategory()
+    {
+        if (FlxG.keys.anyJustPressed([UP, W]))
+        {
+            if (currentCategoryItem <= 0)
+                return;
+                
+            currentCategoryItem--;
+        }
+        
+        if (FlxG.keys.anyJustPressed([DOWN, S]))
+        {
+            if (currentCategoryItem < 0 || currentCategoryItem >= categoryOptions.members.length - 1)
+                return;
+                
+            currentCategoryItem++;
+        }
+    }
+}
+
+class SettingsSliderOption extends FlxTypedSpriteGroup<FlxSprite>
+{
+    var stepsSprites:Array<FlxSprite> = [];
+    
+    public function new(label:String, min:Int, max:Int, step:Int)
+    {
+        super();
     }
 }

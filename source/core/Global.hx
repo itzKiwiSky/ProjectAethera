@@ -37,6 +37,9 @@ class Global
     public static var globalMusic:Null<FlxSound>;
     static var globalMusicPath:Null<String>;
     
+    public static inline final NEXA_BOLD:String = "assets/embed/fonts/nexa_bold.otf";
+    public static inline final NEXA_LIGHT:String = "assets/embed/fonts/nexa_light.otf";
+    
     /**
      * Create the persistent menu music sound.
      * @param path the audio path

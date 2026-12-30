@@ -2,9 +2,22 @@
 [X] stats count
 [.] implement dash
 [.] implement settings menu
-[.] Fix player rotation (dont rotate when changing direction)
+[X] Fix player rotation (dont rotate when changing direction)
 
 
 later (real future)
  
 more obstacles with collision
+
+[.] settings
+    [.] Audio
+        [.] SFX Volume
+        [.] Music Volume
+        [.] Master Volume
+        [.] Latency sync (desktop)
+    [.] Video
+        [.] Fullscreen (desktop)
+        [.] Shaders
+    [.] Gameplay
+        [.] Switch dash mode
+        [.] Discord RPC (desktop)
