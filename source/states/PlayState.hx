@@ -7,7 +7,6 @@ import flixel.util.FlxTimer;
 import states.substates.PausedSubstate;
 import flixel.FlxObject;
 import objects.core.Player;
-import states.substates.GameOverSubstate;
 import core.shaders.GrayscaleShader;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
@@ -184,11 +183,8 @@ class PlayState extends MusicSyncedState
             }
             
             if (music == null)
-            {
-                openSubState(new GameOverSubstate());
                 return;
-            }
-            
+                
             songStartPending = false;
             
             FlxTween.num(grayscale.strength, 1, 0.75, {
