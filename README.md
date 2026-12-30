@@ -8,7 +8,8 @@ Inspired by JS&B and Afterbeat.
 - Jump: Space, W, Z, or Up
 - Dash: Shift or X on a controller; alternatively, double-tap jump.
 
-> WARNING: You can't compile the game, it will error you about "assets/embed/music", I gitignored this folder because it contains music files that I don't have permission to distribute, if you want to try find those files yourself refer to `Songs used` to see the song list and the links.
+> [!WARNING]
+> You can't compile the game, it will error you about "assets/embed/music", I gitignored this folder because it contains music files that I don't have permission to distribute, if you want to try find those files yourself refer to `Songs used` to see the song list and the links.
 
 # Credits
 
