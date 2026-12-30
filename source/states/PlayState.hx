@@ -11,7 +11,7 @@ import core.shaders.GrayscaleShader;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import openfl.filters.ShaderFilter;
-import core.shaders.GlowShader;
+import core.shaders.GlowFilter;
 import flixel.FlxCamera;
 import flixel.util.FlxColor;
 import openfl.media.Sound;
@@ -166,8 +166,8 @@ class PlayState extends MusicSyncedState
         
         grayscale = new GrayscaleShader(0);
         gameCam.follow(cameraObject, LOCKON, 1);
-        var glow:GlowShader = new GlowShader(0.0025, 0.16, 0.14, 0xFFFFFFFF);
-        gameCam.filters = [new ShaderFilter(glow), new ShaderFilter(grayscale)];
+        var glow:GlowFilter = new GlowFilter(0.0025, 0.16, 0.14, 0xFFFFFFFF);
+        gameCam.filters = [glow, new ShaderFilter(grayscale)];
         
         player.onKill = () ->
         {

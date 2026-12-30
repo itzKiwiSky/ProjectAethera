@@ -55,7 +55,6 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     var dashInvencible:Bool = false;
     var dashDirection:Float = 1;
     var facingDirection:Float = 1;
-    var airRotationDirection:Float = 1;
     var jumpTapTimer:Float = 0;
 
     public var dashMode(default, null):DashMode = DashMode.SHIFT;
@@ -208,18 +207,26 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
             else
                 hitbox.velocity.x = dir * playerSpeed;
 
+            var visualDirection:Float = dashTimer > 0 ? dashDirection : dir;
+
             if (hitbox.isTouching(DOWN))
             {
-                var rotationDirection:Float = dashTimer > 0 ? dashDirection : dir;
-                if (rotationDirection == 0)
-                    rotationDirection = facingDirection;
-                airRotationDirection = rotationDirection > 0 ? 1 : -1;
-
                 var angle:Float = Math.ffloor(playerSprite.angle % 360);
                 playerSprite.angle = 90 * Math.round(angle / 90);
             }
+            else if (visualDirection != 0)
+                playerSprite.angle += visualDirection * 360 * elapsed;
             else
-                playerSprite.angle += airRotationDirection * 360 * elapsed;
+            {
+                var targetAngle:Float = 90 * Math.round(playerSprite.angle / 90);
+                var angleDifference:Float = targetAngle - playerSprite.angle;
+                var rotationStep:Float = 360 * elapsed;
+
+                if (Math.abs(angleDifference) <= rotationStep)
+                    playerSprite.angle = targetAngle;
+                else
+                    playerSprite.angle += (angleDifference > 0 ? rotationStep : -rotationStep);
+            }
         }
         
         // update graphic //

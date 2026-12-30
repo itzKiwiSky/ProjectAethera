@@ -1,7 +1,7 @@
 package states;
 
+import core.Global.GlobalMixer;
 import flixel.FlxG;
-import haxe.ui.containers.VBox;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.text.FlxText;
 import flixel.FlxSprite;
@@ -16,6 +16,12 @@ class SettingsMenuState extends FlxState
     var decoText:FlxSprite;
     var titleText:FlxText;
     var sepDeco:FlxSprite;
+    
+    static inline final NEXA_BOLD:String = "assets/embed/fonts/nexa_bold.otf";
+    static inline final NEXA_LIGHT:String = "assets/embed/fonts/nexa_light.otf";
+    
+    var categoryOptionsName:Array<String> = ["Video", "Audio", "Gameplay"];
+    var categoryOptions:Array<FlxText> = [];
     
     override public function create():Void
     {
@@ -34,7 +40,7 @@ class SettingsMenuState extends FlxState
         decoText.setPosition(54, 16);
         
         titleText = new FlxText();
-        titleText.font = "assets/fonts/nexa_bold.otf";
+        titleText.font = NEXA_BOLD;
         titleText.size = 36;
         titleText.text = "Settings";
         titleText.fieldWidth = 200;
@@ -56,5 +62,19 @@ class SettingsMenuState extends FlxState
         add(titleText);
         add(decoText);
         add(sepDeco);
+    }
+    
+    override function update(elapsed:Float)
+    {
+        super.update(elapsed);
+        
+        if (FlxG.keys.justPressed.ESCAPE)
+            returnToMenu();
+    }
+    
+    inline function returnToMenu()
+    {
+        GlobalMixer.sfx.play("assets/sounds/sfx_back.ogg");
+        FlxG.camera.fade(FlxColor.BLACK, 0.35, false, () -> FlxG.switchState(() -> new MainMenuState()));
     }
 }
