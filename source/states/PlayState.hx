@@ -406,7 +406,7 @@ class PlayState extends MusicSyncedState
         runtime.active.active = true;
         songEndColorProgress = 0;
         Conductor.songPosition = startAt;
-        runtime.update(startAt);
+        runtime.update(Conductor.getAdjustedPosition(startAt));
         gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
         if (onBeforeSongStart != null)
             onBeforeSongStart();
@@ -483,7 +483,7 @@ class PlayState extends MusicSyncedState
                 
             if (!songStartPending && !songEnded)
             {
-                runtime.update(Conductor.songPosition);
+                runtime.update(Conductor.getAdjustedPosition(Conductor.songPosition));
                 gameCam.targetOffset.set(runtime.cameraOffsetX, runtime.cameraOffsetY);
                 if (songEndTransitionStarted && !songEnded)
                 {

@@ -37,6 +37,10 @@ class Conductor
         stepCrochet = crochet / 4;
     }
     
+    // A positive offset delays gameplay events relative to the audio clock.
+    public static inline function getAdjustedPosition(musicPosition:Float):Float
+        return musicPosition - offset;
+
     public static function beatToMs(beat:Float):Float
         return offset + beat * crochet;
 }

@@ -29,7 +29,7 @@ class MusicSyncedState extends FlxState
         curBeat = Math.floor(curStep / 4);
         
     inline function updateCurStep():Void
-        curStep = Math.floor(Conductor.songPosition / Conductor.stepCrochet);
+        curStep = Math.floor(Conductor.getAdjustedPosition(Conductor.songPosition) / Conductor.stepCrochet);
         
     public function onStepHit():Void
         if (curStep % 4 == 0)
