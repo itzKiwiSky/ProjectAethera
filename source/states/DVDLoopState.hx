@@ -39,7 +39,7 @@ class DVDLoopState extends FlxState
     var exportRect:Rectangle;
     var exportFrame:FlxSprite;
     
-    var recording:Bool = true;
+    var recording:Bool = false;
     var frameCount:FlxText;
     
     override function create()

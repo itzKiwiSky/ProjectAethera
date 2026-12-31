@@ -12,7 +12,7 @@ import hxdiscord_rpc.Types;
 class DiscordClient
 {
     public static var isInitialized:Bool = false;
-    private inline static final _defaultID:String = "863222024192262205";
+    private inline static final _defaultID:String = "1588283052637954152";
     public static var clientID(default, set):String = _defaultID;
     private static var presence:DiscordPresence = new DiscordPresence();
     
@@ -231,22 +231,22 @@ private final class DiscordPresence
     
     @:noCompletion inline function get_startTimestamp():Int
     {
-        return __presence.startTimestamp;
+        return __presence.startTimestamp.toInt();
     }
     
     @:noCompletion inline function set_startTimestamp(value:Int):Int
     {
-        return __presence.startTimestamp = value;
+        return (__presence.startTimestamp = value).toInt();
     }
     
     @:noCompletion inline function get_endTimestamp():Int
     {
-        return __presence.endTimestamp;
+        return __presence.endTimestamp.toInt();
     }
     
     @:noCompletion inline function set_endTimestamp(value:Int):Int
     {
-        return __presence.endTimestamp = value;
+        return (__presence.endTimestamp = value).toInt();
     }
 }
 #end
