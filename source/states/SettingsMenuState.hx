@@ -141,7 +141,7 @@ class SettingsMenuState extends FlxState
         
         var audioSettings:Array<AudioSliderSettings> = [
             {
-                label: "MASTER",
+                label: "Master",
                 value: UserPreferences.masterVolume * 10,
                 onChange: (value:Float) ->
                 {
@@ -151,7 +151,7 @@ class SettingsMenuState extends FlxState
                 }
             },
             {
-                label: "MUSIC",
+                label: "Music",
                 value: UserPreferences.musicVolume * 10,
                 onChange: (value:Float) ->
                 {
@@ -208,7 +208,7 @@ class SettingsMenuState extends FlxState
                 }
             }
         ];
-        
+
         for (i => setting in audioSettings)
         {
             var option:SettingsSliderOption = new SettingsSliderOption(setting.label, 0, 10, 0.5, setting.value, sliderContentSpacing, sliderContentScale, setting.onChange);

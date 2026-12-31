@@ -26,7 +26,6 @@ Project Aethera is powered with HaxeFlixel and Haxe
 - `echo`
     - `vector-math`
     - `hxmath`
-- `hxdiscord_rpc`
 - `hxcpp-debug-server` (only for debug)
 
 ## Global HXCPP fork

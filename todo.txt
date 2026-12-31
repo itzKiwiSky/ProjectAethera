@@ -20,4 +20,3 @@ more obstacles with collision
         [X] Shaders
     [.] Gameplay
         [X] Switch dash mode
-        [.] Discord RPC (desktop)
