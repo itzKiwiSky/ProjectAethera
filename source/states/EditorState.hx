@@ -6,7 +6,6 @@ import core.utils.Paths;
 import flash.events.KeyboardEvent;
 import ui.GameUINumericStepper;
 import ui.composite.GameUIColorPicker;
-import core.level.Level.LevelColorChannel;
 import haxe.io.Path;
 import core.LevelRuntime;
 import core.managers.EffectManager;

@@ -6,7 +6,6 @@ import objects.menu.levelend.LevelEndTransition;
 import flixel.tweens.FlxEase;
 import flixel.util.FlxSpriteUtil;
 import flixel.tweens.FlxTween;
-import flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup;
 import flixel.FlxObject;
 import flixel.math.FlxMath;
 import flixel.sound.FlxSound;
