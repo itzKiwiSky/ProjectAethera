@@ -1,5 +1,6 @@
 package states.substates;
 
+import core.Global;
 import flixel.util.FlxGradient;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
@@ -187,6 +188,7 @@ class PausedSubstate extends FlxSubState
     function returnToMenu(openLevelSelect:Bool):Void
     {
         canSelect = false;
+        Global.fadeInMenuAudio(0.4);
         subCamera.fade(FlxColor.BLACK, 0.4, false, () -> FlxG.switchState(() -> new MainMenuState(openLevelSelect)));
     }
     
