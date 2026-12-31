@@ -25,6 +25,6 @@ class BoostrapState extends FlxState
             return;
         }
         #end
-        FlxG.switchState(() -> new SettingsMenuState());
+        FlxG.switchState(() -> new TitleState());
     }
 }
