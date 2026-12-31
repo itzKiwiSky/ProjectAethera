@@ -25,3 +25,4 @@ Inspired by JS&B and Afterbeat.
 [Kay - LIFE is GAME (Cytus II OST)](https://www.youtube.com/watch?v=bjvKFZB9RDE)<br>
 [Danimal Cannon & Zed - Legacy](https://www.youtube.com/watch?v=pD3JoYx9hfw)<br>
 [TreePalm - Turn Around](https://www.youtube.com/watch?v=B7plBbp76aU)
+[Little Zane - Rhythm Factory (Latency Calibration Song)](https://opengameart.org/content/rhythm-factory)
