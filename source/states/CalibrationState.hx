@@ -1,5 +1,7 @@
 package states;
 
+import objects.menu.levelend.LevelEndTransition;
+import core.save.UserPreferences;
 import core.Conductor;
 import core.Global.GlobalMixer;
 import flixel.sound.FlxSound;
@@ -14,8 +16,11 @@ class CalibrationState extends MusicSyncedState
         super.create();
         
         music = GlobalMixer.music.load("assets/music/rhythm_factory_loop.ogg");
+        music.volume = UserPreferences.musicVolume;
+        Conductor.changeBPM(100);
         
-        Conductor.changeBPM(192);
+        var transition:LevelEndTransition = new LevelEndTransition();
+        transition.onEnd = () -> {}
     }
     
     override function update(elapsed:Float)

@@ -19,6 +19,12 @@ class BoostrapState extends FlxState
         GlobalMixer.applyPreferences();
         #if desktop
         FlxG.fullscreen = UserPreferences.fullscreen;
+        
+        if (Sys.args().contains("--foxy"))
+        {
+            FlxG.switchState(() -> new DVDLoopState());
+            return;
+        }
         #end
         FlxG.switchState(() -> new SettingsMenuState());
     }

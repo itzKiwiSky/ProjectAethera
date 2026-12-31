@@ -124,7 +124,7 @@ class MainMenuState extends FlxState
             {
                 title: "Settings",
                 iconID: "settings",
-                onClick: function() {},
+                onClick: () -> FlxG.camera.fade(FlxColor.BLACK, 1, false, () -> FlxG.switchState(() -> new SettingsMenuState())),
                 isLocked: false
             },
             /*{
