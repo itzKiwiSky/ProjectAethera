@@ -33,4 +33,12 @@ class UserPreferences
     public static var masterVolume:Float = 0.75;
     public static var musicVolume:Float = 0.5;
     public static var sfxVolume:Float = 0.5;
+    
+    public static var fullscreen:Bool = false;
+    public static var shaders:Bool = false;
+    
+    public static var dashMode:Bool = false;
+    public static var vibration:Bool = true;
+    
+    public static var discordRPC:Bool = true;
 }

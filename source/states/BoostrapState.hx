@@ -17,6 +17,9 @@ class BoostrapState extends FlxState
     {
         SaveUtils.bind("nx_aethera", UserPreferences);
         GlobalMixer.applyPreferences();
+        #if desktop
+        FlxG.fullscreen = UserPreferences.fullscreen;
+        #end
         FlxG.switchState(() -> new SettingsMenuState());
     }
 }

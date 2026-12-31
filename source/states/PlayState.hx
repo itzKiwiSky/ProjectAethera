@@ -19,6 +19,7 @@ import haxe.io.Path;
 import core.utils.Paths;
 import core.managers.ActorManager;
 import core.Conductor;
+import core.save.UserPreferences;
 import core.LevelRuntime;
 import core.MusicSyncedState;
 import core.level.Level;
@@ -167,7 +168,10 @@ class PlayState extends MusicSyncedState
         grayscale = new GrayscaleShader(0);
         gameCam.follow(cameraObject, LOCKON, 1);
         var glow:GlowShader = new GlowShader(0.0025, 0.16, 0.14, 0xFFFFFFFF);
-        gameCam.filters = [new ShaderFilter(glow), new ShaderFilter(grayscale)];
+        if (UserPreferences.shaders)
+            gameCam.filters = [new ShaderFilter(glow), new ShaderFilter(grayscale)];
+        else
+            gameCam.filters = [];
         
         player.onKill = () ->
         {

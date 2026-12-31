@@ -18,6 +18,20 @@ enum SelectionMenu
     OPTIONS;
 }
 
+typedef AudioSliderSettings =
+{
+    label:String,
+    value:Float,
+    onChange:Float->Void
+}
+
+typedef OptionItemClick =
+{
+    label:String,
+    getValue:Void->String,
+    onChange:Void->Void
+}
+
 class SettingsMenuState extends FlxState
 {
     var frameDeco:FlxSprite;
@@ -33,7 +47,8 @@ class SettingsMenuState extends FlxState
     public var sliderContentSpacing:Float = 250;
     public var sliderContentScale:Float = 0.94;
     
-    var audioOptions:Array<SettingsSliderOption> = [];
+    var settingsByCategory:Array<Array<ISettingsUI>> = [];
+    var optionDisplaysByCategory:Array<Array<FlxTypedSpriteGroup<FlxSprite>>> = [];
     
     var currentSelectionMenu:SelectionMenu = CATEGORY;
     var currentCategoryItem:Int = 0;
@@ -86,6 +101,11 @@ class SettingsMenuState extends FlxState
         add(selectSprite);
         
         categoryOptions = new FlxTypedGroup<FlxText>();
+        for (i in 0...categoryOptionsName.length)
+        {
+            settingsByCategory.push([]);
+            optionDisplaysByCategory.push([]);
+        }
         
         final startY:Float = 128;
         final fontSize:Int = 40;
@@ -119,7 +139,7 @@ class SettingsMenuState extends FlxState
         add(sepDeco);
         add(categoryOptions);
         
-        var audioSettings:Array<{label:String, value:Float, onChange:Float->Void}> = [
+        var audioSettings:Array<AudioSliderSettings> = [
             {
                 label: "MASTER",
                 value: UserPreferences.masterVolume * 10,
@@ -127,7 +147,7 @@ class SettingsMenuState extends FlxState
                 {
                     UserPreferences.masterVolume = value / 10;
                     GlobalMixer.master.volume = UserPreferences.masterVolume;
-                    saveAudioPreferences();
+                    saveSettings();
                 }
             },
             {
@@ -137,7 +157,7 @@ class SettingsMenuState extends FlxState
                 {
                     UserPreferences.musicVolume = value / 10;
                     GlobalMixer.music.volume = UserPreferences.musicVolume;
-                    saveAudioPreferences();
+                    saveSettings();
                 }
             },
             {
@@ -147,50 +167,129 @@ class SettingsMenuState extends FlxState
                 {
                     UserPreferences.sfxVolume = value / 10;
                     GlobalMixer.sfx.volume = UserPreferences.sfxVolume;
-                    saveAudioPreferences();
+                    saveSettings();
+                }
+            }
+        ];
+        
+        var videoSettings:Array<OptionItemClick> = [
+            {
+                label: "Shaders",
+                getValue: () -> UserPreferences.shaders ? "ON" : "OFF",
+                onChange: () ->
+                {
+                    UserPreferences.shaders = !UserPreferences.shaders;
+                    saveSettings();
+                }
+            }
+        ];
+        
+        #if desktop
+        videoSettings.insert(0, {
+            label: "Fullscreen",
+            getValue: () -> UserPreferences.fullscreen ? "ON" : "OFF",
+            onChange: () ->
+            {
+                UserPreferences.fullscreen = !UserPreferences.fullscreen;
+                FlxG.fullscreen = UserPreferences.fullscreen;
+                saveSettings();
+            }
+        });
+        #end
+        
+        var gameplaySettings:Array<OptionItemClick> = [
+            {
+                label: "Dash mode",
+                getValue: () -> UserPreferences.dashMode ? "DOUBLE TAP" : "SHIFT",
+                onChange: () ->
+                {
+                    UserPreferences.dashMode = !UserPreferences.dashMode;
+                    saveSettings();
                 }
             }
         ];
         
         for (i => setting in audioSettings)
         {
-            var option = new SettingsSliderOption(setting.label, 0, 10, 0.5, setting.value, sliderContentSpacing, sliderContentScale, setting.onChange);
+            var option:SettingsSliderOption = new SettingsSliderOption(setting.label, 0, 10, 0.5, setting.value, sliderContentSpacing, sliderContentScale, setting.onChange);
             option.y = 160 + i * 88 * sliderContentScale;
             option.visible = false;
-            audioOptions.push(option);
+            registerOption("Audio", option, option);
+        }
+        
+        for (i => setting in videoSettings)
+        {
+            var option:SettingsButtonOption = createOptionButton(setting, 160 + i * 88 * sliderContentScale);
+            registerOption("Video", option, option);
+        }
+        
+        for (i => setting in gameplaySettings)
+        {
+            var option:SettingsButtonOption = createOptionButton(setting, 160 + i * 88 * sliderContentScale);
+            registerOption("Gameplay", option, option);
         }
         
         optionSelectSprite = new FlxSprite();
         optionSelectSprite.loadGraphic(FlxG.bitmap.get("1x1px"));
         var selectorWidth:Float = 0;
-        for (option in audioOptions)
-            selectorWidth = Math.max(selectorWidth, option.getSelectorWidth());
-        optionSelectSprite.setGraphicSize(selectorWidth, audioOptions[0].getSelectorHeight());
+        var selectorHeight:Float = 0;
+        for (options in settingsByCategory)
+        {
+            for (option in options)
+            {
+                selectorWidth = Math.max(selectorWidth, option.getSelectorWidth());
+                selectorHeight = Math.max(selectorHeight, option.getSelectorHeight());
+            }
+        }
+        var firstOption:ISettingsUI = settingsByCategory[0][0];
+        optionSelectSprite.setGraphicSize(selectorWidth, selectorHeight);
         optionSelectSprite.updateHitbox();
-        optionSelectSprite.setPosition(audioOptions[0].getSelectorX(), audioOptions[0].getSelectorY());
+        optionSelectSprite.setPosition(firstOption.getSelectorX(), firstOption.getSelectorY());
         optionSelectSprite.visible = false;
         add(optionSelectSprite);
         
-        for (option in audioOptions)
-            add(option);
+        for (displays in optionDisplaysByCategory)
+            for (display in displays)
+                add(display);
     }
     
     override function update(elapsed:Float)
     {
-        var showingAudioOptions:Bool = currentSelectionMenu == OPTIONS && categoryOptionsName[currentCategoryItem] == "Audio";
+        var showingOptions:Bool = currentSelectionMenu == OPTIONS;
+        var currentSettings:Array<ISettingsUI> = settingsByCategory[currentCategoryItem];
+        var hasVisibleOptions:Bool = showingOptions && currentSettings.length > 0;
+        
         categoryOptions.visible = true;
         selectSprite.visible = true;
-        optionSelectSprite.visible = showingAudioOptions;
-        if (showingAudioOptions)
+        optionSelectSprite.visible = hasVisibleOptions;
+        for (categoryIndex in 0...settingsByCategory.length)
         {
-            var selectedOption:SettingsSliderOption = audioOptions[currentOptionItem];
-            optionSelectSprite.x += (selectedOption.getSelectorX() - optionSelectSprite.x) * 0.06;
-            optionSelectSprite.y += (selectedOption.getSelectorY() - optionSelectSprite.y) * 0.06;
+            var showCategory:Bool = showingOptions && categoryIndex == currentCategoryItem;
+            var categorySettings:Array<ISettingsUI> = settingsByCategory[categoryIndex];
+            var categoryDisplays:Array<FlxTypedSpriteGroup<FlxSprite>> = optionDisplaysByCategory[categoryIndex];
+            for (optionIndex in 0...categorySettings.length)
+            {
+                categoryDisplays[optionIndex].visible = showCategory;
+                categorySettings[optionIndex].isSelected = showCategory && optionIndex == currentOptionItem;
+            }
         }
-        for (i => option in audioOptions)
+        
+        var targetSelectorX:Float = optionSelectSprite.x;
+        var targetSelectorY:Float = optionSelectSprite.y;
+        var targetSelectorWidth:Float = optionSelectSprite.width;
+        var targetSelectorHeight:Float = optionSelectSprite.height;
+        if (hasVisibleOptions)
         {
-            option.visible = showingAudioOptions;
-            option.isSelected = showingAudioOptions && i == currentOptionItem;
+            var selectedOption:ISettingsUI = currentSettings[currentOptionItem];
+            targetSelectorX = selectedOption.getSelectorX();
+            targetSelectorY = selectedOption.getSelectorY();
+            targetSelectorWidth = selectedOption.getSelectorWidth();
+            targetSelectorHeight = selectedOption.getSelectorHeight();
+            optionSelectSprite.x += (targetSelectorX - optionSelectSprite.x) * 0.06;
+            optionSelectSprite.y += (targetSelectorY - optionSelectSprite.y) * 0.06;
+            optionSelectSprite.scale.x += (targetSelectorWidth - optionSelectSprite.scale.x) * 0.06;
+            optionSelectSprite.scale.y += (targetSelectorHeight - optionSelectSprite.scale.y) * 0.06;
+            optionSelectSprite.updateHitbox();
         }
         
         super.update(elapsed);
@@ -198,16 +297,18 @@ class SettingsMenuState extends FlxState
         var selectedText:FlxText = categoryOptions.members[currentCategoryItem];
         var targetY:Float = selectedText.y + (selectedText.height - selectSprite.height) * 0.5;
         
+        for (text in categoryOptions)
+        {
+            var targetColor:FlxColor = text == selectedText ? FlxColor.BLACK : FlxColor.WHITE;
+            text.color = FlxColor.interpolate(text.color, targetColor, 0.06);
+        }
+        selectSprite.y += (targetY - selectSprite.y) * 0.06;
+        
         switch (currentSelectionMenu)
         {
             case CATEGORY:
-                selectSprite.y += (targetY - selectSprite.y) * 0.06;
                 selectCategory();
-                for (text in categoryOptions)
-                {
-                    var targetColor:FlxColor = text == selectedText ? FlxColor.BLACK : FlxColor.WHITE;
-                    text.color = FlxColor.interpolate(text.color, targetColor, 0.06);
-                }
+                
             case OPTIONS:
                 selectOption();
         }
@@ -232,13 +333,16 @@ class SettingsMenuState extends FlxState
             }
     }
     
-    function saveAudioPreferences()
+    function saveSettings()
     {
         FlxG.save.data.masterVolume = UserPreferences.masterVolume;
         FlxG.save.data.musicVolume = UserPreferences.musicVolume;
         FlxG.save.data.sfxVolume = UserPreferences.sfxVolume;
+        FlxG.save.data.fullscreen = UserPreferences.fullscreen;
+        FlxG.save.data.shaders = UserPreferences.shaders;
+        FlxG.save.data.dashMode = UserPreferences.dashMode;
         if (!FlxG.save.flush())
-            throw new haxe.Exception("Failed to save audio preferences");
+            throw new haxe.Exception("Failed to save settings");
     }
     
     inline function returnToMenu()
@@ -268,11 +372,38 @@ class SettingsMenuState extends FlxState
     
     function selectOption()
     {
+        var optionCount:Int = settingsByCategory[currentCategoryItem].length;
+        if (optionCount == 0)
+            return;
+            
         if (FlxG.keys.anyJustPressed([UP, W]))
             currentOptionItem = Std.int(Math.max(0, currentOptionItem - 1));
             
         if (FlxG.keys.anyJustPressed([DOWN, S]))
-            currentOptionItem = Std.int(Math.min(audioOptions.length - 1, currentOptionItem + 1));
+            currentOptionItem = Std.int(Math.min(optionCount - 1, currentOptionItem + 1));
+    }
+    
+    function registerOption(categoryName:String, display:FlxTypedSpriteGroup<FlxSprite>, option:ISettingsUI)
+    {
+        var categoryIndex:Int = categoryOptionsName.indexOf(categoryName);
+        if (categoryIndex < 0)
+            throw new haxe.Exception('Cannot register setting for unknown category "$categoryName"');
+            
+        settingsByCategory[categoryIndex].push(option);
+        optionDisplaysByCategory[categoryIndex].push(display);
+    }
+
+    function createOptionButton(setting:OptionItemClick, y:Float):SettingsButtonOption
+    {
+        var option:SettingsButtonOption = new SettingsButtonOption('${setting.label}: ${setting.getValue()}', null, sliderContentScale);
+        option.onAccept = () ->
+        {
+            setting.onChange();
+            option.setLabel('${setting.label}: ${setting.getValue()}');
+        };
+        option.y = y;
+        option.visible = false;
+        return option;
     }
 }
 
@@ -436,7 +567,71 @@ class SettingsSliderOption extends FlxTypedSpriteGroup<FlxSprite> implements ISe
     }
 }
 
+class SettingsButtonOption extends FlxTypedSpriteGroup<FlxSprite> implements ISettingsUI
+{
+    static inline final SELECTOR_PADDING:Float = 8;
+    
+    var textLabel:FlxText;
+    var contentScale:Float;
+    
+    public var isSelected:Bool = false;
+    public var onAccept:Void->Void;
+    
+    public function new(label:String, ?onAccept:Void->Void = null, ?contentScale:Float = 0.94)
+    {
+        super();
+        this.onAccept = onAccept;
+        this.contentScale = contentScale;
+        
+        var panelX:Float = FlxG.width * 0.35;
+        textLabel = new FlxText();
+        textLabel.font = Global.NEXA_BOLD;
+        textLabel.size = Std.int(28 * contentScale);
+        textLabel.text = label;
+        textLabel.updateHitbox();
+        textLabel.setPosition(panelX + 32 * contentScale, 2 * contentScale);
+        add(textLabel);
+    }
+
+    public function setLabel(label:String):Void
+    {
+        textLabel.text = label;
+        textLabel.updateHitbox();
+    }
+    
+    public function getSelectorX():Float
+        return textLabel.x - SELECTOR_PADDING * contentScale;
+        
+    public function getSelectorY():Float
+        return textLabel.y + (textLabel.height - getSelectorHeight()) * 0.5;
+        
+    public function getSelectorWidth():Float
+    {
+        var panelX:Float = FlxG.width * 0.35;
+        var contentEndX:Float = panelX + (FlxG.width - panelX - 104) * contentScale + 72 * contentScale;
+        return contentEndX - textLabel.x + SELECTOR_PADDING * contentScale * 2;
+    }
+    
+    public function getSelectorHeight():Float
+        return textLabel.height + SELECTOR_PADDING * contentScale;
+        
+    override function update(elapsed:Float)
+    {
+        super.update(elapsed);
+        
+        var targetColor:FlxColor = isSelected ? FlxColor.BLACK : FlxColor.WHITE;
+        textLabel.color = FlxColor.interpolate(textLabel.color, targetColor, 0.06);
+        
+        if (isSelected && FlxG.keys.justPressed.ENTER && onAccept != null)
+            onAccept();
+    }
+}
+
 interface ISettingsUI
 {
     public var isSelected:Bool;
+    public function getSelectorX():Float;
+    public function getSelectorY():Float;
+    public function getSelectorWidth():Float;
+    public function getSelectorHeight():Float;
 }

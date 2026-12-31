@@ -1,7 +1,7 @@
 [X] kill crashes the game
 [X] stats count
-[.] implement dash
-[.] implement settings menu
+[X] implement dash
+[X] implement settings menu
 [X] Fix player rotation (dont rotate when changing direction)
 
 
@@ -11,13 +11,13 @@ more obstacles with collision
 
 [.] settings
     [.] Audio
-        [.] SFX Volume
-        [.] Music Volume
-        [.] Master Volume
+        [X] SFX Volume
+        [X] Music Volume
+        [X] Master Volume
         [.] Latency sync (desktop)
     [.] Video
-        [.] Fullscreen (desktop)
-        [.] Shaders
+        [X] Fullscreen (desktop)
+        [X] Shaders
     [.] Gameplay
-        [.] Switch dash mode
+        [X] Switch dash mode
         [.] Discord RPC (desktop)

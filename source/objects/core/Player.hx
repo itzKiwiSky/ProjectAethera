@@ -81,6 +81,7 @@ class Player extends FlxTypedSpriteGroup<FlxSprite>
     public function new()
     {
         super();
+        setDashMode(UserPreferences.dashMode ? DashMode.DOUBLE_TAP_JUMP : DashMode.SHIFT);
         
         hitbox = new FlxSprite();
         hitbox.makeGraphic(playerSize, playerSize, FlxColor.TRANSPARENT);

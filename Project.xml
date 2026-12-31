@@ -35,7 +35,7 @@
 	<!-- _____________________________ Defines ____________________________ -->
 
 
-	<define name="DISCORD_ALLOWED" />
+	<define name="DISCORD_ALLOWED" if="windows" />
 	<define name="EDITOR_ALLOWED" if="debug desktop" />
 
 	<!-- _____________________________ Path Settings ____________________________ -->
@@ -63,7 +63,7 @@
 	<haxelib name="echo" />
 	<haxelib name="hxmath" />
 
-	<haxelib name="hxdiscord_rpc" version="1.3.0" if="DISCORD_ALLOWED desktop" />
+	<haxelib name="hxdiscord_rpc" version="1.2.4" if="DISCORD_ALLOWED desktop" />
 
 	<haxelib name="hxcpp-debug-server" if="debug" />
 
